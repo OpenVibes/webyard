@@ -1,0 +1,15 @@
+.venv
+__pycache__/
+*.egg-info
+server/.env
+.pytest_cache
+.DS_Store
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/app/build/
+android/build/
+android/dist/
+android/keystore/
+android/local.properties

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0D12">
+<meta name="description" content="WebYard: every web app on your server, one glance away.">
+<title>WebYard: every web app on your server, one glance away</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="WebYard"><img src="icon.svg" alt="" width="28" height="28"><span>WebYard</span></a>
+  <a class="btn" href="/app/">Open WebYard</a>
+</header>
+<main>
+  <section class="hero">
+    <h1>Every web app on your server,<br>one glance away.</h1>
+    <p class="lede">A self-hosted yard of everything you run at home: one card per app, with its link and whether it is up right now.</p>
+    <a class="btn primary big" href="/app/">Open WebYard</a>
+  </section>
+
+  <section class="demo" aria-label="A live example with made-up apps">
+    <p class="sum" id="sum" aria-live="polite"></p>
+    <div class="cards" id="cards"></div>
+    <p class="cap">Made-up apps, flipping state the way real ones do.</p>
+  </section>
+
+  <section class="points">
+    <article><h2>All in one place</h2><p>Every web app on your server on one page. Click a card and it opens.</p></article>
+    <article><h2>Live every 30 seconds</h2><p>Each app is checked twice a minute, with history and an up/down event log.</p></article>
+    <article><h2>Built for agents</h2><p>An MCP server lets Claude add apps, look at the yard and check what is down.</p></article>
+  </section>
+</main>
+<footer><span>WebYard runs on your own server. Nothing leaves it.</span> <a href="/api/docs">API docs</a></footer>
+<script src="landing.js"></script>
+</body>
+</html>

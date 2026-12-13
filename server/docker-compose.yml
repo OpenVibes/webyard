@@ -1,0 +1,20 @@
+# WebYard server. Settings go in server/.env (copy .env.example); the file is optional.
+name: webyard
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: webyard-api
+    restart: unless-stopped
+    # Host networking: WebYard checks your apps on this machine and finds the ones that listen on it.
+    # It listens on WEBYARD_BIND:WEBYARD_PORT (0.0.0.0:8780 by default) over plain HTTP. Keep it on a private
+    # network such as Tailscale or WireGuard, and firewall the port from the internet and the LAN.
+    network_mode: host
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - data:/data            # database and cached icons
+volumes:
+  data:
