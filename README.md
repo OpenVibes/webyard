@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://openvibes.github.io/webyard/"><b>Website</b></a> ·
-  <a href="https://openvibes.github.io/webyard/#demo"><b>Demo film</b></a> ·
+  <a href="https://webyard.servewell.site/"><b>Website</b></a> ·
+  <a href="https://webyard.servewell.site/#demo"><b>Demo film</b></a> ·
   <a href="https://github.com/OpenVibes/webyard/releases/latest">Download APK</a> ·
   <a href="#run-it">Run it</a> ·
   <a href="#mcp-for-ai-agents">MCP</a> ·
