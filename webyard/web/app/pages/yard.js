@@ -4,8 +4,10 @@ import { state, on, byId, counts, canEdit, setSite } from "../store.js";
 import { siteIcon, bars, statusEl, word, pct, latency, iconBtn } from "../parts.js";
 import { go } from "../app.js";
 
-const VIEW = "webyard.view";
-let fState = "all", fGroup = "", view = localStorage.getItem(VIEW) === "list" ? "list" : "cards";
+const VIEW = "webyard.view.2";   // .2: icons became the default, so an old saved "cards" doesn't hide them
+const VIEWS = { icons: ["Icons", "apps", "Small icons, click one for its card"], cards: ["Cards", "grid", "Cards"], list: ["List", "list", "Compact list"] };
+let fState = "all", fGroup = "", view = localStorage.getItem(VIEW) || localStorage.getItem("webyard.view");
+if (!(view in VIEWS) || (view === "cards" && !localStorage.getItem(VIEW))) view = "icons";
 let entered = false;   // cards stagger in once, on the first draw
 
 const byOrder = (a, b) => (a.order - b.order) || a.name.localeCompare(b.name);
@@ -28,8 +30,10 @@ export function sections(list, all = false) {
   return out;
 }
 
-function skeleton(id) {
-  const name = h("a", { class: "name", target: "_blank", rel: "noopener", draggable: "false" });
+function skeleton(id, popped = false) {
+  // In the icons view a plain click opens the card; Cmd, Ctrl or middle click still opens the app itself.
+  const name = h("a", { class: "name", target: "_blank", rel: "noopener", draggable: "false",
+    onclick: (e) => { if (popped || view !== "icons" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openPop(id); } });
   const t = h("div", { class: "t" }, h("div", { class: "nm" }, name, h("span", { class: "pin", title: "Pinned" }, icon("pin", 12))), h("span", { class: "url mono" }), h("span", { class: "note" }));
   const st = h("div", { class: "st" }, h("span", { class: "dot" }), h("span", { class: "word" }), h("span", { class: "ms mono" }));
   const more = iconBtn("more", "More", (e) => cardMenu(id, e.currentTarget));
@@ -38,6 +42,7 @@ function skeleton(id) {
     iconBtn("info", "Details (i)", () => go("#/site/" + id)), more);
   const el = h("article", { class: "card", "data-id": id },
     h("span", { class: "ico-slot" }), t, st, h("div", { class: "spark", role: "img" }), h("div", { class: "foot" }, h("span", { class: "up" }), acts));
+  if (popped) return el;
   el.addEventListener("dragstart", (e) => { if (!draggable()) return e.preventDefault(); drag = el; el.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); });
   el.addEventListener("dragover", (e) => {
     if (!drag || drag === el || drag.closest(".sec") !== el.closest(".sec")) return;
@@ -51,13 +56,14 @@ function skeleton(id) {
 let drag = null;
 const draggable = () => canEdit() && !filtered();
 
-function update(el, s) {
+function update(el, s, popped = false) {
   const st = s.status || {}, sig = [s.name, s.accent, s.updated_at, s.icon?.kind, s.icon?.value].join("|");
   el.dataset.state = st.state || "unknown";
   el.classList.toggle("is-pinned", !!s.pinned);
-  el.draggable = draggable();
+  el.draggable = !popped && draggable();
   if (el._sig !== sig) { el._sig = sig; el.querySelector(".ico-slot").replaceChildren(siteIcon(s)); }
-  const a = el.querySelector(".name"); a.textContent = s.name; a.href = s.url; a.title = `Open ${s.name} in a new tab`;
+  const a = el.querySelector(".name"); a.textContent = s.name; a.href = s.url; a.title = !popped && view === "icons" ? [s.name, word(st.state), st.state === "down" ? st.message : latency(s)].filter(Boolean).join(" · ") : `Open ${s.name} in a new tab`;
+  if (!popped && view === "icons") { a.setAttribute("aria-haspopup", "dialog"); a.setAttribute("aria-label", `${s.name}, ${word(st.state)}`); } else { a.removeAttribute("aria-haspopup"); a.removeAttribute("aria-label"); }
   el.querySelector(".url").textContent = hostPort(s.url);
   el.querySelector(".note").textContent = st.state === "down" ? [st.message || "Not answering", st.since ? "since " + dur(st.since) : ""].filter(Boolean).join(" · ") : "";
   el.querySelector(".word").textContent = word(st.state);
@@ -95,6 +101,84 @@ async function commit(ids) {
   try { await api.post("/sites/reorder", { ids }); } catch (e) { oops(e); }
 }
 
+// ---- the card that grows out of an icon ----
+const OPEN = "linear(0, .058, .194, .361, .527, .674, .793, .883, .945, .986, 1.009, 1.02, 1.022, 1.02, 1.015, 1.006, 1.001, .999, 1)";
+const CLOSE = "cubic-bezier(.3, 0, .1, 1)";
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let pop = null;   // { id, el (dialog), card, desc, closing }
+
+// Where the icon tile sits inside the open card, as a clip; null when it has scrolled away from it.
+function tileClip(p) {
+  const tile = cards.get(p.id); if (!tile?.isConnected) return null;
+  const a = tile.getBoundingClientRect(), b = p.el.getBoundingClientRect();
+  const v = [a.top - b.top, b.right - a.right, b.bottom - a.bottom, a.left - b.left];
+  return v.some((x) => x < -2) ? null : `inset(${v.map((x) => x + "px").join(" ")} round 12px)`;
+}
+function iconShift(p) {
+  const from = cards.get(p.id)?.querySelector(".ico"), to = p.card.querySelector(".ico"); if (!from || !to) return "none";
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})`;
+}
+const rest = (p) => [...p.card.children].filter((x) => !x.classList.contains("ico-slot"));
+
+function place(p) {
+  const tile = cards.get(p.id)?.getBoundingClientRect(); if (!tile) return;
+  const W = document.documentElement.clientWidth, w = p.el.offsetWidth, hh = p.el.offsetHeight, fit = (v, max) => Math.max(12, Math.min(v, max - 12));
+  p.el.style.left = fit(tile.left + tile.width / 2 - w / 2, W - w) + "px";
+  p.el.style.top = fit(tile.top - 4, innerHeight - hh) + "px";
+}
+function updatePop() {
+  if (!pop) return;
+  const s = byId(pop.id); if (!s) return closePop(true);
+  update(pop.card, s, true);
+  pop.desc.textContent = s.description || ""; pop.desc.hidden = !s.description;
+  pop.open.href = s.url;
+}
+function openPop(id) {
+  closePop(true);
+  const tile = cards.get(id), s = byId(id); if (!tile?.isConnected || !s) return;
+  tile.scrollIntoView({ block: "nearest" });
+  const card = skeleton(id, true), desc = h("p", { class: "desc" });
+  const open = h("a", { class: "btn primary go", target: "_blank", rel: "noopener", autofocus: true, onclick: () => closePop() }, icon("ext", 15), "Open");
+  card.insertBefore(desc, card.querySelector(".st")); card.querySelector(".foot").after(open);
+  const el = h("dialog", { class: "pop", "aria-label": s.name }, card), p = pop = { id, el, card, desc, open, closing: false };
+  el.addEventListener("cancel", (e) => { e.preventDefault(); closePop(); });
+  el.addEventListener("close", () => { el.remove(); if (pop === p) pop = null; });
+  el.addEventListener("click", (e) => {
+    if (e.target !== el && !p.closing) return;
+    // A click beside the card closes it, and goes straight to another icon when it landed on one.
+    const under = (closePop(true, false), document.elementFromPoint(e.clientX, e.clientY)?.closest(".yard.icons .card"));
+    if (under) openPop(under.dataset.id);
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || el.querySelector(".menu")) return;
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); const ids = [...grid.querySelectorAll(".card")].map((c) => c.dataset.id), i = ids.indexOf(id); openPop(ids[(i + d + ids.length) % ids.length]); }
+    else if (e.key === "i") go("#/site/" + id);
+  });
+  document.body.append(el); updatePop(); el.showModal(); place(p);
+  if (still.matches) return;
+  const from = tileClip(p);
+  if (from) el.animate({ clipPath: [from, "inset(-50px -50px -50px -50px round 12px)"] }, { duration: 520, easing: OPEN });
+  card.querySelector(".ico").animate({ transform: [iconShift(p), "none"] }, { duration: 520, easing: OPEN });
+  rest(p).forEach((x, i) => x.animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, { duration: 240, delay: 70 + i * 28, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" }));
+}
+function closePop(now = false, focus = true) {
+  const p = pop; if (!p || (p.closing && !now)) return;
+  const done = () => { if (!p.el.open) return; p.el.close(); if (pop === p) pop = null; p.el.remove(); if (focus) cards.get(p.id)?.querySelector(".name").focus({ preventScroll: true }); };
+  if (now || still.matches) return done();
+  p.closing = true; p.el.classList.add("closing");
+  // Start from what is on screen now, so closing halfway through opening doesn't jump.
+  const ico = p.card.querySelector(".ico"), clip = getComputedStyle(p.el).clipPath, shift = getComputedStyle(ico).transform;
+  const parts = rest(p), fades = parts.map((x) => getComputedStyle(x).opacity);
+  [p.el, ico, ...parts].forEach((x) => x.getAnimations().forEach((a) => a.cancel()));
+  const to = tileClip(p), move = iconShift(p), t = { duration: 230, easing: CLOSE, fill: "forwards" };
+  parts.forEach((x, i) => x.animate({ opacity: [fades[i], 0] }, { duration: 90, fill: "forwards" }));
+  if (to) ico.animate({ transform: [shift, move] }, t);
+  p.el.animate({ ...(to ? { clipPath: [clip === "none" ? "inset(0px 0px 0px 0px round 12px)" : clip, to] } : {}), opacity: [1, to ? 1 : 0, 0], offset: [0, 0.7, 1] }, t).finished.then(done, done);
+}
+addEventListener("resize", () => pop && !pop.closing && place(pop));
+
 // ---- page ----
 let grid = null, head = null, cards = new Map(), sig = "";
 export function yardPage(main) {
@@ -104,11 +188,11 @@ export function yardPage(main) {
   draw();
   const off = on((t, id) => { if (t === "status") quick(id); else if (t === "sites" || t === "q" || t === "live") draw(); });
   const tick = setInterval(draw, 20000);
-  return () => { off(); clearInterval(tick); grid = head = null };
+  return () => { off(); clearInterval(tick); closePop(true, false); grid = head = null; };
 }
 function quick(id) {   // a status patch: update that card in place; rebuild only if the layout would change
   const s = byId(id), el = cards.get(id);
-  if (s && el && layoutSig() === sig) { update(el, s); drawHead(); } else draw();
+  if (s && el && layoutSig() === sig) { update(el, s); updatePop(); drawHead(); } else draw();
 }
 const layoutSig = () => (fState + "|" + fGroup + "|" + view + "|" + visible().map((s) => s.id + (s.pinned ? "*" : "")).join());
 
@@ -131,12 +215,12 @@ function drawHead() {
   }
   const states = [["all", "All", c.total], ["up", "Live", c.up], ["down", "Down", c.down], ["slow", "Slow", c.slow], ["paused", "Paused", c.paused]];
   const groups = [...new Set(all.map((s) => s.group).filter(Boolean))];
-  const seg = h("div", { class: "seg", role: "group", "aria-label": "View" }, ["cards", "list"].map((v) =>
-    h("button", { type: "button", "aria-pressed": view === v, title: v === "cards" ? "Cards" : "Compact list", onclick: () => { view = v; localStorage.setItem(VIEW, v); draw(); } }, icon(v === "cards" ? "grid" : "list", 15), h("span", {}, v === "cards" ? "Cards" : "List"))));
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "View" }, Object.entries(VIEWS).map(([v, [label, glyph, title]]) =>
+    h("button", { type: "button", "aria-pressed": view === v, title, "aria-label": label, onclick: () => { view = v; localStorage.setItem(VIEW, v); draw(); } }, icon(glyph, 15), h("span", {}, label))));
   head.replaceChildren(
     h("div", { class: "yard-top" }, sum, seg),
-    c.total ? h("div", { class: "chips", role: "group", "aria-label": "Filter by status" }, states.map(([k, l, n]) => chip(l, n, fState === k, () => { fState = k; draw(); }))) : null,
-    groups.length ? h("div", { class: "chips groups", role: "group", "aria-label": "Filter by group" }, chip("All groups", null, !fGroup, () => { fGroup = ""; draw(); }), groups.map((g) => chip(g, null, fGroup === g, () => { fGroup = fGroup === g ? "" : g; draw(); }))) : null);
+    h("div", { class: "filters" }, c.total ? h("div", { class: "chips", role: "group", "aria-label": "Filter by status" }, states.map(([k, l, n]) => chip(l, n, fState === k, () => { fState = k; draw(); }))) : null,
+    groups.length ? h("div", { class: "chips groups", role: "group", "aria-label": "Filter by group" }, chip("All groups", null, !fGroup, () => { fGroup = ""; draw(); }), groups.map((g) => chip(g, null, fGroup === g, () => { fGroup = fGroup === g ? "" : g; draw(); }))) : null));
 }
 
 function draw() {
@@ -145,6 +229,7 @@ function draw() {
   const list = visible(), keep = new Set(state.sites.map((s) => s.id));
   for (const id of [...cards.keys()]) if (!keep.has(id)) cards.delete(id);
   for (const s of state.sites) { if (!cards.has(s.id)) cards.set(s.id, skeleton(s.id)); update(cards.get(s.id), s); }
+  updatePop();
   sig = layoutSig();
   grid.className = "yard " + view;
   if (!state.sites.length) return grid.replaceChildren(empty("Your yard is empty", "Add the web apps you run, or let WebYard find what is listening on this server.",

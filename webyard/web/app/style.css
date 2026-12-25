@@ -58,7 +58,7 @@ input[type=checkbox] { width: auto; accent-color: var(--brand); } input[type=col
 /* yard */
 .yard-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .sum { font-size: 15px; } .sum a { text-decoration: underline; text-underline-offset: 3px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .chips.groups { margin-top: 8px; } .chips.groups .chip { height: 26px; font-size: 12.5px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; } .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .yard { margin-top: 18px; } .sec + .sec { margin-top: 26px; }
 .sec h2 { margin-bottom: 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); font-weight: 600; } .sec h2 small { margin-left: 8px; font-size: 12px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
@@ -83,6 +83,22 @@ input[type=checkbox] { width: auto; accent-color: var(--brand); } input[type=col
 .yard.list .foot { display: contents; } .yard.list .up { grid-area: up; text-align: right; } .yard.list .acts { grid-area: acts; margin: 0; } .yard.list .ico { width: 28px; height: 28px; font-size: 13px; } .yard.list .ico img { padding: 3px; } .yard.list .ico.emoji { font-size: 16px; }
 .yard.list .t { display: flex; align-items: baseline; gap: 10px; } .yard.list .nm { flex: none; max-width: 55%; } .yard.list .url { flex: 1; min-width: 0; } .yard.list .note { display: none !important; } .yard.list .name::after { border-radius: 0; }
 .yard.list .bars { height: 18px; } .yard.list .st .ms { margin-left: auto; }
+
+/* icons view: small tiles; groups sit side by side while they fit */
+.yard.icons { display: flex; flex-wrap: wrap; gap: 22px 36px; } .yard.icons .sec { margin: 0; max-width: 100%; } .yard.icons .none, .yard.icons .empty { flex: 1; }
+.yard.icons .sec h2 { margin: 0 0 6px 8px; } .yard.icons .cards { display: flex; flex-wrap: wrap; gap: 4px; }
+.yard.icons .card { width: 102px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "ico" "t" "st"; justify-items: center; gap: 0; padding: 10px 2px 8px; background: none; border-color: transparent; border-radius: 12px; transition: background .15s, transform .2s; }
+.yard.icons .card:hover { background: var(--panel); transform: translateY(-2px); } .yard.icons .card:active { transform: scale(.96); transition-duration: .06s; }
+.yard.icons .card[data-state=down] { background: #2a161866; border-color: #4a2427; } .yard.icons .card[data-state=paused] .ico { opacity: .45; }
+.yard.icons .ico { width: 52px; height: 52px; border-radius: 12px; font-size: 21px; } .yard.icons .ico.emoji { font-size: 28px; } .yard.icons .ico img, .pop .ico img { padding: 0; } .yard.icons .ico:has(img), .pop .ico:has(img) { border: 0; background: none; }
+.yard.icons .t { width: 100%; margin-top: 7px; } .yard.icons .nm { justify-content: center; } .yard.icons .name { font-size: 13px; font-weight: 600; line-height: 1.35; } .yard.icons .name::after { border-radius: 12px; }
+.yard.icons .st { gap: 5px; } .yard.icons .st .dot { width: 7px; height: 7px; } .yard.icons .st .word { font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--dim); } .yard.icons .card[data-state=down] .word { color: var(--down); font-weight: 600; } .yard.icons .card[data-state=slow] .word { color: var(--slow); }
+.yard.icons .url, .yard.icons .note, .yard.icons .pin, .yard.icons .ms, .yard.icons .spark, .yard.icons .foot { display: none; }
+/* the card that opens from an icon */
+.pop { position: fixed; margin: 0; padding: 0; width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 0; border-radius: 12px; background: var(--panel); box-shadow: 0 14px 40px #000a; }
+.pop::backdrop { background: #05070b8c; animation: fade .2s ease-out; } .pop.closing::backdrop { opacity: 0; transition: opacity .2s; } @keyframes fade { from { opacity: 0; } }
+.pop .card { grid-template-areas: "ico t" "desc desc" "st st" "spark spark" "foot foot" "go go"; padding: 16px; border-color: var(--line2); border-radius: 12px; } .pop .card:active { transform: none; } .pop .name::after { content: none; } .pop .name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pop .desc { grid-area: desc; color: var(--dim); font-size: 13.5px; } .pop .go { grid-area: go; min-height: 38px; }
 
 /* detail */
 .d-head { display: flex; gap: 14px; align-items: center; } .d-title { min-width: 0; display: grid; gap: 2px; } .url-link { color: var(--brand); text-decoration: none; overflow-wrap: anywhere; } .url-link:hover { text-decoration: underline; }
@@ -121,7 +137,7 @@ dialog { color: var(--text); } dialog::backdrop { background: #05070bcc; }
 @media (max-width: 720px) {
   .bar { flex-wrap: wrap; height: auto; min-height: 52px; padding: 8px 14px; gap: 10px; } .brand { margin-right: auto; } .burger { display: inline-grid; order: 3; } .me { order: 2; }
   nav, .search, .add { display: none; } #top.open nav, #top.open .search, #top.open .add { display: flex; order: 5; } #top.open nav { flex-basis: 100%; } #top.open .search { flex-basis: 100%; width: auto; } #top.open nav a { height: 40px; } #top.open nav a[aria-current]::after { bottom: 0; }
-  .page { padding: 16px 14px 70px; } .cards { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } .link-row { grid-template-columns: 1fr auto; } .link-row input:nth-child(2) { grid-column: 1; } .disc-row { flex-wrap: wrap; } .key-row { flex-wrap: wrap; }
+  .page { padding: 16px 14px 70px; } .cards { grid-template-columns: 1fr; } .yard.icons { gap: 18px 0; } .yard.icons .sec { width: 100%; } .yard.icons .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .yard.icons .card { width: auto; } .yard.icons .name { font-size: 12px; } .grid2 { grid-template-columns: 1fr; } .link-row { grid-template-columns: 1fr auto; } .link-row input:nth-child(2) { grid-column: 1; } .disc-row { flex-wrap: wrap; } .key-row { flex-wrap: wrap; }
   .yard-top { align-items: flex-start; } .seg span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

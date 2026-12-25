@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
+import re
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 import httpx
+import resvg_py
 from PIL import Image, UnidentifiedImageError
 
 from .db import Invalid, TooLarge
@@ -46,6 +49,22 @@ def to_png128(data: bytes) -> bytes:
     return out.getvalue()
 
 
+def looks_svg(data: bytes) -> bool:
+    return b"<svg" in data[:4096].lower()
+
+
+def svg_to_png128(data: bytes) -> bytes:
+    """A web page's SVG icon, drawn as the same 128 px PNG. Nothing outside the file is ever loaded."""
+    text = data.decode("utf-8", "replace")
+    if "<!entity" in text.lower() or any(not m.lower().startswith("data:")
+                                         for m in re.findall(r"<(?:\w+:)?image\b[^>]*?href\s*=\s*[\"']\s*([^\"']*)", text, re.I | re.S)):
+        raise Invalid("That SVG refers to other files.")
+    try:
+        return to_png128(bytes(resvg_py.svg_to_bytes(svg_string=text, width=SIZE * 2, height=SIZE * 2, skip_system_fonts=True)))
+    except (ValueError, RuntimeError, OSError):
+        raise Invalid("That SVG can't be drawn.") from None
+
+
 class _Links(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -59,13 +78,12 @@ class _Links(HTMLParser):
         href = a.get("href", "").strip()
         if not href or href.startswith("data:") or not any(r in ("icon", "apple-touch-icon") for r in rels):
             return
-        if href.lower().split("?")[0].endswith(".svg") or "svg" in a.get("type", "").lower():
-            return
-        self.found.append((0 if "apple-touch-icon" in rels else 1, href))
+        svg = href.lower().split("?")[0].endswith(".svg") or "svg" in a.get("type", "").lower()
+        self.found.append((0 if "apple-touch-icon" in rels else 1 if svg else 2, href))
 
 
 def icon_urls(page: bytes | None, base: str) -> list[str]:
-    """Candidate icon URLs for a page: apple-touch-icon first, then <link rel=icon>, then /favicon.ico."""
+    """Candidate icon URLs for a page: apple-touch-icon first, then an SVG icon, then other <link rel=icon>, then /favicon.ico."""
     urls: list[str] = []
     if page:
         p = _Links()
@@ -95,7 +113,22 @@ async def fetch_auto(client: httpx.AsyncClient, base: str, page: bytes | None, t
                     buf += chunk
                     if len(buf) > MAX_UPLOAD:
                         break
-            return to_png128(bytes(buf))
+            data = bytes(buf)
+            return await asyncio.to_thread(svg_to_png128 if len(data) <= MAX_UPLOAD and looks_svg(data) else to_png128, data)
         except (httpx.HTTPError, Invalid, TooLarge, ValueError):
             continue
     return None
+
+
+async def fetch_page(client: httpx.AsyncClient, url: str, timeout: float = 6.0) -> tuple[str, bytes | None]:
+    """(final URL, first part of the page), for sites whose check looks at another address than the app itself."""
+    try:
+        async with client.stream("GET", url, timeout=timeout) as r:
+            buf = bytearray()
+            async for chunk in r.aiter_bytes():
+                buf += chunk
+                if len(buf) >= 256 * 1024:
+                    break
+            return str(r.url), bytes(buf)
+    except (httpx.HTTPError, ValueError):
+        return url, None

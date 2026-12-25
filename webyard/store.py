@@ -196,13 +196,13 @@ class Store:
         return out
 
     def due_icon(self, site_id: str, now: float | None = None) -> bool:
-        """True (and marks it as tried) when an auto icon may be fetched: at most once a day per site."""
+        """True (and marks it as tried) when an auto icon may be fetched: once a day, or hourly while there is none."""
         now = self.clock() if now is None else now
         with self.db.tx():
             r = self.db.one("SELECT icon, icon_checked_at FROM sites WHERE id=? AND deleted_at IS NULL", (site_id,))
             if not r or jload(r["icon"], {}).get("kind") != "auto":
                 return False
-            if r["icon_checked_at"] and now - r["icon_checked_at"] < 86400:
+            if r["icon_checked_at"] and now - r["icon_checked_at"] < (86400 if self.icon_path(site_id).exists() else 3600):
                 return False
             self.db.x("UPDATE sites SET icon_checked_at=? WHERE id=?", (now, site_id))
         return True

@@ -2,6 +2,7 @@
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith("aria-") && typeof v === "boolean") { el.setAttribute(k, String(v)); continue; }   // "false" is a value here
     if (v === undefined || v === null || v === false) continue;
     if (k === "class") el.className = v;
     else if (k.startsWith("on")) el.addEventListener(k.slice(2).toLowerCase(), v);
@@ -21,6 +22,7 @@ const PATHS = {
   info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.6v.01", more: "M5 12h.01M12 12h.01M19 12h.01", pin: "M9 4h6l-1 6 3 3H7l3-3zM12 13v7",
   ext: "M14 4h6v6M20 4l-9 9M18 14v5H5V6h5", refresh: "M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5",
   bin: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", pause: "M8 5v14M16 5v14", play: "M7 5l12 7-12 7z", edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  apps: "M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01",
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", list: "M4 6h16M4 12h16M4 18h16", x: "M6 6l12 12M18 6 6 18", check: "M5 12.5 10 17l9-10",
   back: "M15 5l-7 7 7 7", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6",
 };
@@ -93,8 +95,8 @@ export function menu(anchor, items) {
     : h("button", { type: "button", role: "menuitem", class: it.danger ? "bad" : "", disabled: !!it.off, onclick: () => { close(); it.run(); } }, it.label)));
   const close = () => { m.remove(); removeEventListener("pointerdown", away, true); removeEventListener("keydown", esc, true); };
   const away = (e) => { if (!m.contains(e.target)) close(); };
-  const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); anchor.focus(); } };
-  document.body.append(m);
+  const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); anchor.focus(); } };
+  (anchor.closest("dialog") || document.body).append(m);   // a modal dialog covers everything outside it
   const r = anchor.getBoundingClientRect(), w = m.offsetWidth;
   m.style.top = Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 8) + "px";
   m.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px";

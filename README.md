@@ -29,7 +29,7 @@ When you run a dozen self-hosted apps on a home server, you spend half your time
 
 **The Yard**
 - **One card per app.** Shows the fetched favicon (or tinted letter tile / emoji), name, link, live status dot, latency in milliseconds, and a 48-bar 24-hour uptime sparkline.
-- **Groups, pins, and views.** Group apps by Media, Notes, Tools, or Home, pin favourites to the top, filter by status (`up`, `slow`, `down`, `paused`), and switch between grid and compact list views.
+- **Groups, pins, and views.** Group apps by Media, Notes, Tools, or Home, pin favourites to the top, filter by status (`up`, `slow`, `down`, `paused`), and switch between small icons (click one and its card pops up), full cards, and a compact list.
 - **Command palette.** Press `Ctrl K` (or `/`) to jump straight to any app, view, or action from the keyboard.
 
 **Monitoring & History**

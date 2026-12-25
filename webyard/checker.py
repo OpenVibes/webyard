@@ -185,7 +185,10 @@ class Checker:
             if not await asyncio.to_thread(self.store.due_icon, site["id"], self.clock()):
                 return
             base = res.final_url or check_target(site["url"], site["check"])
-            png = await icons.fetch_auto(self.client, base, res.page)
+            page = res.page
+            if site["check"].get("target"):          # a health endpoint has no icon: ask the app's own page
+                base, page = await icons.fetch_page(self.client, site["url"])
+            png = await icons.fetch_auto(self.client, base, page)
             if png:
                 from .db import NotFound
                 try:
