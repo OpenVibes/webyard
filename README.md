@@ -41,7 +41,7 @@ When you run a dozen self-hosted apps on a home server, you spend half your time
 - **Finds listening ports automatically.** Reads host TCP sockets from `/proc/net/tcp` and `/proc/net/tcp6`, skips system ports (`22`, `53`, `139`, `445`, `631`), probes each port for `<title>` and `Server`, and lets you add unmonitored apps in one click.
 
 **AI Agents (MCP)**
-- **Streamable HTTP MCP at `/mcp`.** Authenticate with a `wyk_` Bearer key (full or read-only). Exposes 8 tools: `list_sites`, `get_site`, `add_site`, `update_site`, `remove_site`, `check_site`, `discover_sites`, and `recent_events`.
+- **Streamable HTTP MCP at `/mcp`.** Authenticate with a `wyk_` Bearer key (full or read-only). Exposes 9 tools: `list_sites`, `get_site`, `add_site`, `update_site`, `remove_site`, `check_site`, `discover_sites`, `changes`, and `recent_events`.
 - **Audited activity log.** Every change made via the web app, REST API, or MCP is logged with who made it and through which channel.
 
 **Web & Android**
@@ -105,6 +105,7 @@ Then open `http://127.0.0.1:8781/app/` and sign in with `demo@example.com` / `de
 | `WEBYARD_REGISTRATION` | `closed` | Set `open` to allow additional read-only member accounts |
 | `WEBYARD_PUBLIC_HOST` | request host | Hostname or tailnet IP placed into discovered app URLs |
 | `WEBYARD_INTERVAL` | `30` | Default check interval in seconds for newly added sites |
+| `WEBYARD_TZ` | `UTC` | What `today` means in a time range, for example `Europe/Berlin` |
 
 ## Admin commands
 
@@ -133,6 +134,15 @@ Create an API key in **Settings** (or via `webyard create-key`), then add WebYar
   }
 }
 ```
+
+### What happened
+
+Sites, events and the activity log take a time range: `from` and `to` (a date, a time, or words such as `yesterday` and `last 7 days`), for sites also `by=created|updated`. `changes` (`GET /api/v1/changes`, and over MCP) tells in one list what you and your agents did with the yard and which apps went down and came back. The rules are in [docs/CHANGES.md](docs/CHANGES.md).
+
+- An app that only turns slow is not in it; the events list has that.
+- An app that goes down for the third time within six hours gets one line, `site.flapping`, and then none until it has stayed up or down for an hour.
+- Lines about nothing but an icon carry `quiet: true`.
+- WebYard sends no alerts (part 5 of those rules).
 
 ## How it works
 

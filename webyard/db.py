@@ -83,7 +83,18 @@ CREATE TABLE IF NOT EXISTS activity(
   at REAL NOT NULL, who TEXT NOT NULL DEFAULT '', via TEXT NOT NULL DEFAULT 'web',
   action TEXT NOT NULL, site_id TEXT, summary TEXT NOT NULL DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS changes(             -- since 0.1.1, see changes.py
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at REAL NOT NULL, kind TEXT NOT NULL, site_id TEXT, title TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '',
+  who TEXT NOT NULL DEFAULT '', via TEXT NOT NULL DEFAULT 'web', quiet INTEGER
+);
+CREATE INDEX IF NOT EXISTS changes_site ON changes(site_id, id);
+CREATE INDEX IF NOT EXISTS changes_at ON changes(at);
 """
+# Columns that came after 0.1.0. They may be empty, so an older version can still open the database, and what it writes
+# is what has no `seen`.
+ADDED = {"activity": "seen INTEGER", "events": "seen INTEGER"}
 
 
 class WebYardError(Exception):
@@ -148,6 +159,9 @@ class DB:
         c = sqlite3.connect(self.path, timeout=30)
         c.execute("PRAGMA journal_mode=WAL")
         c.executescript(SCHEMA)
+        for table, column in ADDED.items():
+            if column.split()[0] not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
+                c.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
         row = c.execute("SELECT version FROM schema_version").fetchone()
         if row is None:
             c.execute("INSERT INTO schema_version(version) VALUES(?)", (SCHEMA_VERSION,))

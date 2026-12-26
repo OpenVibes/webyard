@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Body, Depends, File, Query, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 
 from . import discovery
@@ -16,6 +16,7 @@ from .icons import MAX_UPLOAD
 from .store import Store
 
 router = APIRouter(prefix="/api/v1")
+From = Annotated[str, Query(alias="from")]          # a time range, in the words of docs/CHANGES.md
 
 
 def _store(request: Request) -> Store:
@@ -27,9 +28,10 @@ def _writer(request: Request) -> Actor:
 
 
 @router.get("/sites")
-def list_sites(request: Request, group: str = "", state: str = "", q: str = "", trash: int = 0) -> dict:
+def list_sites(request: Request, group: str = "", state: str = "", q: str = "", trash: int = 0,
+               from_: From = "", to: str = "", by: str = "") -> dict:
     current(request)
-    return _store(request).list(group=group, state=state, q=q, trash=bool(trash))
+    return _store(request).list(group=group, state=state, q=q, trash=bool(trash), when={"from": from_, "to": to, "by": by})
 
 
 @router.post("/sites")
@@ -121,15 +123,24 @@ def delete_icon(site_id: str, request: Request, actor: Actor = Depends(_writer))
 
 
 @router.get("/events")
-def events(request: Request, site: str = "", limit: int = 50, before: int | None = None) -> dict:
+def events(request: Request, site: str = "", limit: int = 50, before: int | None = None,
+           from_: From = "", to: str = "") -> dict:
     current(request)
-    return {"events": _store(request).events(site, limit, before)}
+    return {"events": _store(request).events(site, limit, before, from_, to)}
 
 
 @router.get("/activity")
-def activity(request: Request, limit: int = 50) -> dict:
+def activity(request: Request, limit: int = 50, from_: From = "", to: str = "") -> dict:
     current(request)
-    return {"activity": _store(request).activity(limit)}
+    return {"activity": _store(request).activity(limit, from_, to)}
+
+
+@router.get("/changes")
+def changes(request: Request, from_: From = "", to: str = "", kinds: str = "", actor: str = "", limit: int = 50,
+            cursor: str = "") -> dict:
+    """What people and agents did, and apps that went down and came back, newest first: docs/CHANGES.md."""
+    current(request)
+    return _store(request).changes.list(from_, to, kinds, actor, limit, cursor)
 
 
 def public_host(request: Request) -> str:

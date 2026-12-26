@@ -24,6 +24,7 @@ class Settings:
     interval: int = 30                  # default check interval in seconds
     session_days: int = 30
     trash_days: int = 30
+    tz: str = "UTC"                     # what `today` means in a time range
     run_checker: bool = True            # tests switch the background checker off
 
     @classmethod
@@ -38,5 +39,6 @@ class Settings:
             interval=_int(e("WEBYARD_INTERVAL"), 30, 10, 3600),
             session_days=_int(e("WEBYARD_SESSION_DAYS"), 30, 1, 365),
             trash_days=_int(e("WEBYARD_TRASH_DAYS"), 30, 1, 3650),
+            tz=e("WEBYARD_TZ") or "UTC",
             run_checker=(e("WEBYARD_CHECKER", "1") != "0"),
         )

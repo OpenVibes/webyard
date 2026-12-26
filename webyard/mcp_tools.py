@@ -13,7 +13,6 @@ from typing import Annotated, Any
 
 import anyio
 from fastapi import FastAPI
-from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
@@ -23,6 +22,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from . import discovery
 from .db import WebYardError
 from .deps import Actor
+from .mcp_from import RANGE_SENTENCE, By, From, Server, To
+from .timewords import BadTime
 
 INSTRUCTIONS = """WebYard is the user's yard of every web app running on their home server: one card per app with its link and
 whether it is live right now.
@@ -31,7 +32,7 @@ whether it is live right now.
   `recent_events` for what went up or down lately.
 - `check_site` checks one site right now. `discover_sites` lists web servers listening on the machine that are not in the yard yet.
 - Change: `add_site`, `update_site`, `remove_site` (moves to the trash, the user can restore it). Only change what the user asked for.
-"""
+- """ + RANGE_SENTENCE + "\n"
 
 
 @dataclass(frozen=True)
@@ -54,7 +55,8 @@ _caller: contextvars.ContextVar[Caller | None] = contextvars.ContextVar("webyard
 def _slim(s: dict[str, Any]) -> dict[str, Any]:
     st = s["status"]
     return {"id": s["id"], "name": s["name"], "url": s["url"], "group": s["group"], "state": st["state"], "since": st["since"],
-            "latency_ms": st["latency_ms"], "message": st["message"], "uptime_24h": st["uptime_24h"], "paused": s["paused"]}
+            "latency_ms": st["latency_ms"], "message": st["message"], "uptime_24h": st["uptime_24h"], "paused": s["paused"],
+            "created_at": s["created_at"], "updated_at": s["updated_at"]}
 
 
 class Tools:
@@ -73,8 +75,9 @@ class Tools:
             raise WebYardError("This API key can't change sites (it is read-only, or not the owner's).")
         return c.actor
 
-    def list_sites(self, c: Caller, state: str | None = None, group: str | None = None) -> dict[str, Any]:
-        r = self.store.list(state=state or "", group=group or "")
+    def list_sites(self, c: Caller, state: str | None = None, group: str | None = None, from_: str = "", to: str = "",
+                   by: str = "") -> dict[str, Any]:
+        r = self.store.list(state=state or "", group=group or "", when={"from": from_, "to": to, "by": by})
         return {"summary": r["summary"], "groups": r["groups"], "sites": [_slim(s) for s in r["sites"]]}
 
     def get_site(self, c: Caller, id: str) -> dict[str, Any]:
@@ -121,6 +124,9 @@ class Tools:
     def recent_events(self, c: Caller, limit: int = 20) -> dict[str, Any]:
         return {"events": self.store.events(limit=limit)}
 
+    def changes(self, c: Caller, *asked: Any) -> dict[str, Any]:
+        return self.store.changes.list(*asked)
+
 
 class McpAuth:
     """Checks the bearer token before the MCP app sees the request."""
@@ -144,8 +150,8 @@ class McpAuth:
             _caller.reset(reset)
 
 
-def create_mcp(fastapi_app: FastAPI) -> tuple[FastMCP, ASGIApp]:
-    mcp = FastMCP(name="WebYard", instructions=INSTRUCTIONS, stateless_http=True, streamable_http_path="/",
+def create_mcp(fastapi_app: FastAPI) -> tuple[Server, ASGIApp]:
+    mcp = Server(name="WebYard", instructions=INSTRUCTIONS, stateless_http=True, streamable_http_path="/",
                   transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
     tools = Tools(fastapi_app)
 
@@ -160,11 +166,14 @@ def create_mcp(fastapi_app: FastAPI) -> tuple[FastMCP, ASGIApp]:
             return json.dumps(await anyio.to_thread.run_sync(lambda: fn(caller(), *a, **kw)), ensure_ascii=False)
         except WebYardError as e:
             raise ToolError(e.detail) from e
+        except BadTime as e:
+            raise ToolError(str(e)) from e
 
-    @mcp.tool(description="List the sites in the yard with their state (up, slow, down, unknown, paused). Optionally only one state or group.")
+    @mcp.tool(description="List the sites in the yard with their state (up, slow, down, unknown, paused). Optionally only one state or group, "
+                          "or those added (by=updated: changed) in a time range.")
     async def list_sites(state: Annotated[str | None, Field(description="up, slow, down, unknown or paused")] = None,
-                         group: str | None = None) -> str:
-        return await run(tools.list_sites, state, group)
+                         group: str | None = None, from_: From = "", to: To = "", by: By = "") -> str:
+        return await run(tools.list_sites, state, group, from_, to, by)
 
     @mcp.tool(description="Everything about one site: link, check settings, status, uptime and a 24 h spark line.")
     async def get_site(id: str) -> str:
@@ -198,7 +207,13 @@ def create_mcp(fastapi_app: FastAPI) -> tuple[FastMCP, ASGIApp]:
     async def discover_sites() -> str:
         return json.dumps(await tools.discover_sites(caller()), ensure_ascii=False)
 
-    @mcp.tool(description="Latest up/down events across all sites, newest first.")
+    @mcp.tool(description="What happened in a time range, newest first: sites that were added, edited or removed and by whom, and apps that "
+                          "went down and came back. kinds: for example [\"site.down\"] or [\"site.created\", \"site.deleted\"]. actor: me, agent, "
+                          "app (WebYard itself), or a name. limit: at most 200. cursor: next_cursor of the last answer, for the next page.")
+    async def changes(from_: From = "", to: To = "", kinds: list[str] | None = None, actor: str = "", limit: int = 50, cursor: str = "") -> str:
+        return await run(tools.changes, from_, to, kinds, actor, limit, cursor)
+
+    @mcp.tool(description="Latest up/down events across all sites, newest first. `changes` is the same with a time range.")
     async def recent_events(limit: int = 20) -> str:
         return await run(tools.recent_events, limit)
 

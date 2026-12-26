@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
-from . import states
+from . import states, timewords
 from .bus import Bus
+from .changes import Changes, edited
 from .db import DB, Conflict, Invalid, NotFound, iso, jdump, jload
 from .deps import Actor
 from .icons import to_png128
@@ -107,11 +108,13 @@ def check_target(url: str, check: dict[str, Any]) -> str:
 
 class Store:
     def __init__(self, db: DB, data: Path, *, clock: Callable[[], float] = time.time, trash_days: int = 30,
-                 default_interval: int = 30, bus: Bus | None = None):
+                 default_interval: int = 30, bus: Bus | None = None, tz: str = "UTC"):
         self.db, self.data, self.clock = db, Path(data), clock
         self.trash_days, self.bus = trash_days, bus
         self.default_check = {**DEFAULT_CHECK, "interval_s": default_interval}
         (self.data / "icons").mkdir(parents=True, exist_ok=True)
+        self.changes = Changes(db, tz)
+        self.changes.fill()
 
     # ------------------------------------------------------------------ output
 
@@ -121,7 +124,8 @@ class Store:
 
     def _out(self, r: dict[str, Any], stat: tuple | None) -> dict[str, Any]:
         u24, u7, spark = stat or (None, None, [None] * SPARK_BUCKETS)
-        return {
+        trashed = {"deleted_at": iso(r["deleted_at"])} if r["deleted_at"] else {}
+        return trashed | {
             "id": r["id"], "name": r["name"], "description": r["description"], "url": r["url"], "group": r["grp"],
             "tags": jload(r["tags"], []), "links": jload(r["links"], []), "check": jload(r["check_cfg"], {}),
             "icon": jload(r["icon"], {"kind": "auto"}), "accent": r["accent"], "pinned": bool(r["pinned"]),
@@ -171,7 +175,12 @@ class Store:
         return self._out(r, self.stats(site_id, now).get(site_id))
 
     def list(self, *, group: str = "", state: str = "", q: str = "", trash: bool = False,
-             now: float | None = None) -> dict[str, Any]:
+             now: float | None = None, when: dict[str, str] | None = None) -> dict[str, Any]:
+        """`when` is a time range: from, to and by. Moving a site to the trash counts as a change of it."""
+        w = when or {}
+        cond, args = timewords.within(w.get("from"), w.get("to"), w.get("by"), self.changes.tz, "created_at",
+                                      "MAX(updated_at, COALESCE(deleted_at, 0))")
+        within = {r["id"] for r in self.db.q(f"SELECT id FROM sites WHERE {' AND '.join(cond)}", args)} if cond else None
         rows = self.db.q(SELECT + " WHERE s.deleted_at IS " + ("NOT NULL" if trash else "NULL") + " ORDER BY s.ord, s.name")
         stats = self.stats(now=now)
         sites = [self._out(r, stats.get(r["id"])) for r in rows]
@@ -181,7 +190,7 @@ class Store:
         groups = sorted({s["group"] for s in sites if s["group"]}, key=str.lower)
         ql = q.strip().lower()
         out = [s for s in sites
-               if (not group or s["group"] == group) and (not state or s["status"]["state"] == state)
+               if (within is None or s["id"] in within) and (not group or s["group"] == group) and (not state or s["status"]["state"] == state)
                and (not ql or ql in " ".join([s["name"], s["description"], s["url"], s["group"], s["status"]["title"],
                                               *s["tags"]]).lower())]
         return {"sites": out, "summary": summary, "groups": groups}
@@ -288,10 +297,14 @@ class Store:
     # ------------------------------------------------------------------ changing
 
     def log(self, actor: Actor, action: str, site_id: str | None, summary: str) -> None:
-        self.db.x("INSERT INTO activity(at, who, via, action, site_id, summary) VALUES(?,?,?,?,?,?)",
+        self.db.x("INSERT INTO activity(at, who, via, action, site_id, summary, seen) VALUES(?,?,?,?,?,?,1)",
                   (self.clock(), actor.who[:80], actor.via, action, site_id, summary[:300]))
         if self.db.val("SELECT COUNT(*) FROM activity", default=0) > 3000:
             self.db.x("DELETE FROM activity WHERE id IN (SELECT id FROM activity ORDER BY id LIMIT 500)")
+
+    def note(self, actor: Actor, event: str, site_id: str | None, title: str, summary: str, icon: bool = False) -> None:
+        """A line for `changes`, beside the one in the activity log."""
+        self.changes.add(self.clock(), event, site_id, title, summary, actor.who[:80], actor.via, icon)
 
     def _insert(self, sid: str, vals: dict[str, Any], now: float) -> None:
         paused = vals.get("paused", 0)
@@ -309,6 +322,7 @@ class Store:
             sid = self._new_id(vals["name"], _str(data.get("id"), "id", 64) or None)
             self._insert(sid, vals, now)
             self.log(actor, "added", sid, f"Added {vals['name']}")
+            self.note(actor, "created", sid, vals["name"], "New site")
         self._changed()
         return self.get(sid)
 
@@ -316,6 +330,7 @@ class Store:
         with self.db.tx():
             r = self._row(site_id)
             vals = self._clean(data, r)
+            said, icon = edited(r, vals)
             now = self.clock()
             if vals:
                 vals["updated_at"] = now
@@ -331,6 +346,8 @@ class Store:
             if "check" in data or "url" in vals:
                 self.db.x("UPDATE site_status SET fails=0 WHERE site_id=?", (site_id,))
             self.log(actor, "edited", site_id, f"Edited {vals.get('name', r['name'])}")
+            if said:
+                self.note(actor, "updated", site_id, vals.get("name", r["name"]), said, icon)
         self._changed()
         return self.get(site_id)
 
@@ -343,8 +360,9 @@ class Store:
         self._event(site_id, name, old, state, message, now)
 
     def _event(self, site_id: str, name: str, old: str, new: str, message: str, now: float) -> dict[str, Any]:
-        cur = self.db.x("INSERT INTO events(site_id, site_name, at, from_state, to_state, message) VALUES(?,?,?,?,?,?)",
+        cur = self.db.x("INSERT INTO events(site_id, site_name, at, from_state, to_state, message, seen) VALUES(?,?,?,?,?,?,1)",
                         (site_id, name, now, old, new, message))
+        self.changes.state(site_id, name, old, new, message, now)
         ev = {"id": cur.lastrowid, "site_id": site_id, "site_name": name, "at": iso(now), "from": old, "to": new,
               "message": message}
         if self.bus:
@@ -356,6 +374,7 @@ class Store:
             r = self._row(site_id)
             self.db.x("UPDATE sites SET deleted_at=? WHERE id=?", (self.clock(), site_id))
             self.log(actor, "removed", site_id, f"Moved {r['name']} to the trash")
+            self.note(actor, "deleted", site_id, r["name"], "Moved to the trash")
         self._changed()
 
     def restore(self, site_id: str, actor: Actor) -> dict[str, Any]:
@@ -363,6 +382,7 @@ class Store:
             r = self._row(site_id, trash=True)
             self.db.x("UPDATE sites SET deleted_at=NULL WHERE id=?", (site_id,))
             self.log(actor, "restored", site_id, f"Restored {r['name']}")
+            self.note(actor, "restored", site_id, r["name"], "Back from the trash")
         self._changed()
         return self.get(site_id)
 
@@ -371,6 +391,7 @@ class Store:
             r = self._row(site_id, trash=True)
             self._erase(site_id)
             self.log(actor, "deleted", site_id, f"Deleted {r['name']} for good")
+            self.note(actor, "purged", site_id, r["name"], "Deleted for good")
         self._changed()
 
     def _erase(self, site_id: str) -> None:
@@ -381,20 +402,21 @@ class Store:
 
     def purge_trash(self, now: float | None = None) -> int:
         now = self.clock() if now is None else now
-        ids = [r["id"] for r in self.db.q("SELECT id FROM sites WHERE deleted_at IS NOT NULL AND deleted_at<?",
-                                          (now - self.trash_days * 86400,))]
-        for sid in ids:
+        old = self.db.q("SELECT id, name FROM sites WHERE deleted_at IS NOT NULL AND deleted_at<?", (now - self.trash_days * 86400,))
+        for r in old:
             with self.db.tx():
-                self._erase(sid)
-        if ids:
+                self._erase(r["id"])
+                self.changes.add(now, "purged", r["id"], r["name"], f"Deleted for good after {self.trash_days} days in the trash")
+        if old:
             self._changed()
-        return len(ids)
+        return len(old)
 
     def prune(self, now: float | None = None) -> None:
         """Drop checks older than 8 days and events older than 90 days."""
         now = self.clock() if now is None else now
         self.db.x("DELETE FROM checks WHERE at<?", (now - KEEP_CHECKS_S,))
         self.db.x("DELETE FROM events WHERE at<?", (now - KEEP_EVENTS_S,))
+        self.changes.prune(now)
 
     def reorder(self, ids: list[str], actor: Actor) -> None:
         if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
@@ -406,6 +428,8 @@ class Store:
             for n, sid in enumerate(first + rest):
                 self.db.x("UPDATE sites SET ord=? WHERE id=?", (n, sid))
             self.log(actor, "reordered", None, "Changed the order of the sites")
+            if first + rest != known:
+                self.note(actor, "reordered", None, "The sites", "New order")
         self._changed()
 
     # ------------------------------------------------------------------ icons
@@ -424,6 +448,7 @@ class Store:
                 self.db.x("UPDATE sites SET icon=?, updated_at=? WHERE id=?", ('{"kind":"upload"}', self.clock(), site_id))
                 if actor:
                     self.log(actor, "icon", site_id, f"Changed the icon of {r['name']}")
+                    self.note(actor, "updated", site_id, r["name"], "New icon", icon=True)
         self._changed()
         return self.get(site_id)
 
@@ -438,6 +463,7 @@ class Store:
             self.db.x("UPDATE sites SET icon=?, icon_checked_at=NULL, updated_at=? WHERE id=?",
                       ('{"kind":"auto"}', self.clock(), site_id))
             self.log(actor, "icon", site_id, f"Reset the icon of {r['name']}")
+            self.note(actor, "updated", site_id, r["name"], "Icon back to the site's own", icon=True)
         self._changed()
         return self.get(site_id)
 
@@ -475,6 +501,8 @@ class Store:
             ev = None
             if new["state"] != prev["state"]:
                 ev = self._event(site_id, r["name"], prev["state"], new["state"], new["message"], now)
+            else:
+                self.changes.settle(site_id, r["name"], new["state"], now)
         return self.get(site_id, now=now), ev
 
     # ------------------------------------------------------------------ history, events, activity
@@ -497,14 +525,18 @@ class Store:
                             "checks": r["n"] if r else 0, "avg_ms": round(r["ms"]) if r and r["ms"] is not None else None})
         return {"buckets": buckets}
 
-    def events(self, site: str = "", limit: int = 50, before: int | None = None) -> list[dict[str, Any]]:
-        rows = self.db.q("SELECT * FROM events WHERE (?='' OR site_id=?) AND (? IS NULL OR id<?) ORDER BY id DESC LIMIT ?",
-                         (site, site, before, before, max(1, min(limit, 500))))
+    def events(self, site: str = "", limit: int = 50, before: int | None = None, start: str = "", end: str = "") -> list[dict[str, Any]]:
+        where, args = timewords.within(start, end, tz=self.changes.tz, created="at")
+        where = ["(?='' OR site_id=?)", "(? IS NULL OR id<?)", *where]
+        rows = self.db.q(f"SELECT * FROM events WHERE {' AND '.join(where)} ORDER BY id DESC LIMIT ?",
+                         (site, site, before, before, *args, max(1, min(limit, 500))))
         return [{"id": r["id"], "site_id": r["site_id"], "site_name": r["site_name"], "at": iso(r["at"]),
                  "from": r["from_state"], "to": r["to_state"], "message": r["message"]} for r in rows]
 
-    def activity(self, limit: int = 50) -> list[dict[str, Any]]:
-        rows = self.db.q("SELECT * FROM activity ORDER BY id DESC LIMIT ?", (max(1, min(limit, 500)),))
+    def activity(self, limit: int = 50, start: str = "", end: str = "") -> list[dict[str, Any]]:
+        where, args = timewords.within(start, end, tz=self.changes.tz, created="at")
+        rows = self.db.q(f"SELECT * FROM activity WHERE {' AND '.join(where or ['1'])} ORDER BY id DESC LIMIT ?",
+                         (*args, max(1, min(limit, 500))))
         return [{"id": r["id"], "at": iso(r["at"]), "who": r["who"], "via": r["via"], "action": r["action"],
                  "site_id": r["site_id"], "summary": r["summary"]} for r in rows]
 
@@ -544,6 +576,11 @@ class Store:
                 now = self.clock()
                 if existing:
                     vals = self._clean(item, existing)
+                    said, icon = edited(existing, vals)
+                    if existing["deleted_at"]:
+                        self.note(actor, "restored", sid, vals.get("name", existing["name"]), "Back from the trash, imported")
+                    elif said:
+                        self.note(actor, "updated", sid, vals.get("name", existing["name"]), f"{said}, imported", icon)
                     vals.update(updated_at=now, deleted_at=None)
                     self.db.x(f"UPDATE sites SET {', '.join(k + '=:' + k for k in vals)} WHERE id=:id", {**vals, "id": sid})
                     updated += 1
@@ -551,12 +588,14 @@ class Store:
                     vals = self._clean(item)
                     sid = self._new_id(vals["name"], sid or None)
                     self._insert(sid, vals, now)
+                    self.note(actor, "created", sid, vals["name"], "New site, imported")
                     added += 1
                 seen.append(sid)
             if mode == "replace":
-                for r in self.db.q("SELECT id FROM sites WHERE deleted_at IS NULL"):
+                for r in self.db.q("SELECT id, name FROM sites WHERE deleted_at IS NULL"):
                     if r["id"] not in seen:
                         self.db.x("UPDATE sites SET deleted_at=? WHERE id=?", (self.clock(), r["id"]))
+                        self.note(actor, "deleted", r["id"], r["name"], "Moved to the trash, wasn't in the import")
                 for n, sid in enumerate(seen):
                     self.db.x("UPDATE sites SET ord=? WHERE id=?", (n, sid))
             self.log(actor, "imported", None, f"Imported {added + updated} sites ({added} new, {updated} updated)")

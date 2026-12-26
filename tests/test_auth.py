@@ -8,7 +8,7 @@ from webyard.config import Settings
 
 
 def test_health(client):
-    assert client.get("/api/v1/health").json() == {"app": "webyard", "version": "0.1.0", "ok": True}
+    assert client.get("/api/v1/health").json() == {"app": "webyard", "version": "0.1.1", "ok": True}
 
 
 def test_first_account_is_owner_and_registration_closes(client):

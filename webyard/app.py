@@ -26,6 +26,7 @@ from .mcp_tools import create_mcp
 from .routes_auth import router as auth_router
 from .routes_sites import router as sites_router
 from .store import Store
+from .timewords import BadTime
 
 WEB = Path(__file__).parent / "web"
 
@@ -62,7 +63,8 @@ def create_app(settings: Settings | None = None, probe: Probe | None = None) -> 
     settings.data.mkdir(parents=True, exist_ok=True)
     db = DB(settings.data / "webyard.sqlite")
     bus = Bus()
-    store = Store(db, settings.data, trash_days=settings.trash_days, default_interval=settings.interval, bus=bus)
+    store = Store(db, settings.data, trash_days=settings.trash_days, default_interval=settings.interval, bus=bus,
+                  tz=settings.tz)
     checker = Checker(store, bus, probe=probe)
 
     @asynccontextmanager
@@ -102,6 +104,10 @@ def create_app(settings: Settings | None = None, probe: Probe | None = None) -> 
     @app.exception_handler(WebYardError)
     async def _err(_: Request, e: WebYardError) -> JSONResponse:
         return JSONResponse({"detail": e.detail}, status_code=e.status)
+
+    @app.exception_handler(BadTime)
+    async def _bad_time(_: Request, e: BadTime) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=400)
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(_: Request, e: RequestValidationError) -> JSONResponse:

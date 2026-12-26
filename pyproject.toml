@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "webyard"
-version = "0.1.0"
+version = "0.1.1"
 description = "A self-hosted yard of every web app on your server: one card per app, and whether it is live right now."
 readme = "README.md"
 license = { text = "MIT" }

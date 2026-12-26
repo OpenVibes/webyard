@@ -1,0 +1,1929 @@
+{
+ "now": 1796137140.0,
+ "rest": {
+  "/sites": {
+   "sites": [
+    {
+     "id": "tide-notes",
+     "name": "Tide notebook",
+     "description": "Notes",
+     "url": "http://my-server:8800/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 0,
+     "notes": "",
+     "created_at": "2026-12-01T04:51:00Z",
+     "updated_at": "2026-12-01T06:41:00Z",
+     "status": {
+      "state": "up",
+      "since": "2026-12-01T06:41:00Z",
+      "checked_at": "2026-12-01T06:41:00Z",
+      "latency_ms": 20,
+      "http_status": 200,
+      "message": "",
+      "title": "Page",
+      "uptime_24h": 1.0,
+      "uptime_7d": 1.0,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.0,
+       null,
+       null,
+       1.0,
+       1.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "id": "moss-films",
+     "name": "Moss films",
+     "description": "",
+     "url": "http://my-server:8830/",
+     "group": "Media",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": true,
+     "paused": false,
+     "order": 1,
+     "notes": "",
+     "created_at": "2026-12-01T04:40:00Z",
+     "updated_at": "2026-12-01T06:21:00Z",
+     "status": {
+      "state": "up",
+      "since": "2026-12-01T05:47:00Z",
+      "checked_at": "2026-12-01T05:48:00Z",
+      "latency_ms": 20,
+      "http_status": 200,
+      "message": "",
+      "title": "Page",
+      "uptime_24h": 0.5,
+      "uptime_7d": 0.5,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.0,
+       null,
+       0.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "id": "lamp",
+     "name": "Lamp",
+     "description": "",
+     "url": "http://my-server:8500/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 3,
+     "notes": "",
+     "created_at": "2026-12-01T08:02:00Z",
+     "updated_at": "2026-12-01T08:02:00Z",
+     "status": {
+      "state": "down",
+      "since": "2026-12-01T14:58:00Z",
+      "checked_at": "2026-12-01T14:58:00Z",
+      "latency_ms": null,
+      "http_status": 502,
+      "message": "HTTP 502",
+      "title": "Page",
+      "uptime_24h": 0.2941,
+      "uptime_7d": 0.2941,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.333,
+       0.25,
+       0.25,
+       0.5,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.0
+      ]
+     }
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "up": 2,
+    "slow": 0,
+    "down": 1,
+    "unknown": 0,
+    "paused": 0
+   },
+   "groups": [
+    "Media"
+   ]
+  },
+  "/sites?trash=1": {
+   "sites": [
+    {
+     "id": "bells",
+     "name": "Bells",
+     "description": "",
+     "url": "http://my-server:8600/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 2,
+     "notes": "",
+     "created_at": "2026-12-01T07:32:00Z",
+     "updated_at": "2026-12-01T07:32:00Z",
+     "status": {
+      "state": "unknown",
+      "since": "2026-12-01T07:32:00Z",
+      "checked_at": null,
+      "latency_ms": null,
+      "http_status": null,
+      "message": "",
+      "title": "",
+      "uptime_24h": null,
+      "uptime_7d": null,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    }
+   ],
+   "summary": {
+    "total": 1,
+    "up": 0,
+    "slow": 0,
+    "down": 0,
+    "unknown": 1,
+    "paused": 0
+   },
+   "groups": []
+  },
+  "/sites?group=Media": {
+   "sites": [
+    {
+     "id": "moss-films",
+     "name": "Moss films",
+     "description": "",
+     "url": "http://my-server:8830/",
+     "group": "Media",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": true,
+     "paused": false,
+     "order": 1,
+     "notes": "",
+     "created_at": "2026-12-01T04:40:00Z",
+     "updated_at": "2026-12-01T06:21:00Z",
+     "status": {
+      "state": "up",
+      "since": "2026-12-01T05:47:00Z",
+      "checked_at": "2026-12-01T05:48:00Z",
+      "latency_ms": 20,
+      "http_status": 200,
+      "message": "",
+      "title": "Page",
+      "uptime_24h": 0.5,
+      "uptime_7d": 0.5,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.0,
+       null,
+       0.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "up": 2,
+    "slow": 0,
+    "down": 1,
+    "unknown": 0,
+    "paused": 0
+   },
+   "groups": [
+    "Media"
+   ]
+  },
+  "/sites?state=down": {
+   "sites": [
+    {
+     "id": "lamp",
+     "name": "Lamp",
+     "description": "",
+     "url": "http://my-server:8500/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 3,
+     "notes": "",
+     "created_at": "2026-12-01T08:02:00Z",
+     "updated_at": "2026-12-01T08:02:00Z",
+     "status": {
+      "state": "down",
+      "since": "2026-12-01T14:58:00Z",
+      "checked_at": "2026-12-01T14:58:00Z",
+      "latency_ms": null,
+      "http_status": 502,
+      "message": "HTTP 502",
+      "title": "Page",
+      "uptime_24h": 0.2941,
+      "uptime_7d": 0.2941,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.333,
+       0.25,
+       0.25,
+       0.5,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.0
+      ]
+     }
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "up": 2,
+    "slow": 0,
+    "down": 1,
+    "unknown": 0,
+    "paused": 0
+   },
+   "groups": [
+    "Media"
+   ]
+  },
+  "/sites?q=tide": {
+   "sites": [
+    {
+     "id": "tide-notes",
+     "name": "Tide notebook",
+     "description": "Notes",
+     "url": "http://my-server:8800/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 0,
+     "notes": "",
+     "created_at": "2026-12-01T04:51:00Z",
+     "updated_at": "2026-12-01T06:41:00Z",
+     "status": {
+      "state": "up",
+      "since": "2026-12-01T06:41:00Z",
+      "checked_at": "2026-12-01T06:41:00Z",
+      "latency_ms": 20,
+      "http_status": 200,
+      "message": "",
+      "title": "Page",
+      "uptime_24h": 1.0,
+      "uptime_7d": 1.0,
+      "spark": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.0,
+       null,
+       null,
+       1.0,
+       1.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    }
+   ],
+   "summary": {
+    "total": 3,
+    "up": 2,
+    "slow": 0,
+    "down": 1,
+    "unknown": 0,
+    "paused": 0
+   },
+   "groups": [
+    "Media"
+   ]
+  },
+  "/sites/moss-films": {
+   "site": {
+    "id": "moss-films",
+    "name": "Moss films",
+    "description": "",
+    "url": "http://my-server:8830/",
+    "group": "Media",
+    "tags": [],
+    "links": [],
+    "check": {
+     "kind": "http",
+     "target": "",
+     "expect": "200-399",
+     "keyword": "",
+     "interval_s": 30,
+     "timeout_s": 5,
+     "slow_ms": 1500,
+     "fail_threshold": 2
+    },
+    "icon": {
+     "kind": "auto"
+    },
+    "accent": "",
+    "pinned": true,
+    "paused": false,
+    "order": 1,
+    "notes": "",
+    "created_at": "2026-12-01T04:40:00Z",
+    "updated_at": "2026-12-01T06:21:00Z",
+    "status": {
+     "state": "up",
+     "since": "2026-12-01T05:47:00Z",
+     "checked_at": "2026-12-01T05:48:00Z",
+     "latency_ms": 20,
+     "http_status": 200,
+     "message": "",
+     "title": "Page",
+     "uptime_24h": 0.5,
+     "uptime_7d": 0.5,
+     "spark": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      1.0,
+      null,
+      0.4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "/sites/bells": {
+   "site": {
+    "id": "bells",
+    "name": "Bells",
+    "description": "",
+    "url": "http://my-server:8600/",
+    "group": "",
+    "tags": [],
+    "links": [],
+    "check": {
+     "kind": "http",
+     "target": "",
+     "expect": "200-399",
+     "keyword": "",
+     "interval_s": 30,
+     "timeout_s": 5,
+     "slow_ms": 1500,
+     "fail_threshold": 2
+    },
+    "icon": {
+     "kind": "auto"
+    },
+    "accent": "",
+    "pinned": false,
+    "paused": false,
+    "order": 2,
+    "notes": "",
+    "created_at": "2026-12-01T07:32:00Z",
+    "updated_at": "2026-12-01T07:32:00Z",
+    "status": {
+     "state": "unknown",
+     "since": "2026-12-01T07:32:00Z",
+     "checked_at": null,
+     "latency_ms": null,
+     "http_status": null,
+     "message": "",
+     "title": "",
+     "uptime_24h": null,
+     "uptime_7d": null,
+     "spark": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "/events": {
+   "events": [
+    {
+     "id": 20,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T14:58:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 19,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:56:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 18,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:45:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 17,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:33:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 16,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:22:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 15,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:10:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 14,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:59:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 13,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:47:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 12,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:36:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 11,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:24:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 10,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:13:00Z",
+     "from": "unknown",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 9,
+     "site_id": "tide-notes",
+     "site_name": "Tide notebook",
+     "at": "2026-12-01T06:41:00Z",
+     "from": "unknown",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 8,
+     "site_id": "tide-notes",
+     "site_name": "Tide notebook",
+     "at": "2026-12-01T06:41:00Z",
+     "from": "paused",
+     "to": "unknown",
+     "message": ""
+    },
+    {
+     "id": 7,
+     "site_id": "tide-notes",
+     "site_name": "Tide notebook",
+     "at": "2026-12-01T06:31:00Z",
+     "from": "up",
+     "to": "paused",
+     "message": "Paused"
+    },
+    {
+     "id": 6,
+     "site_id": "tide-notes",
+     "site_name": "Tide notebook",
+     "at": "2026-12-01T06:00:00Z",
+     "from": "slow",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 5,
+     "site_id": "tide-notes",
+     "site_name": "Tide notebook",
+     "at": "2026-12-01T05:59:00Z",
+     "from": "up",
+     "to": "slow",
+     "message": "Slow: answered in 9000 ms"
+    },
+    {
+     "id": 4,
+     "site_id": "moss-films",
+     "site_name": "Moss films",
+     "at": "2026-12-01T05:47:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 3,
+     "site_id": "moss-films",
+     "site_name": "Moss films",
+     "at": "2026-12-01T05:33:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 2,
+     "site_id": "tide-notes",
+     "site_name": "Tide notes",
+     "at": "2026-12-01T04:51:00Z",
+     "from": "unknown",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 1,
+     "site_id": "moss-films",
+     "site_name": "Moss films",
+     "at": "2026-12-01T04:40:00Z",
+     "from": "unknown",
+     "to": "up",
+     "message": ""
+    }
+   ]
+  },
+  "/events?site=lamp&limit=3": {
+   "events": [
+    {
+     "id": 20,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T14:58:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 19,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:56:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 18,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:45:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    }
+   ]
+  },
+  "/activity": {
+   "activity": [
+    {
+     "id": 17,
+     "at": "2026-12-01T08:02:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "imported",
+     "site_id": null,
+     "summary": "Imported 1 sites (1 new, 0 updated)"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-01T07:52:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "reordered",
+     "site_id": null,
+     "summary": "Changed the order of the sites"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-01T07:42:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "removed",
+     "site_id": "bells",
+     "summary": "Moved Bells to the trash"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-01T07:32:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "added",
+     "site_id": "bells",
+     "summary": "Added Bells"
+    },
+    {
+     "id": 13,
+     "at": "2026-12-01T07:22:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "deleted",
+     "site_id": "old-wiki",
+     "summary": "Deleted Old wiki for good"
+    },
+    {
+     "id": 12,
+     "at": "2026-12-01T07:12:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "removed",
+     "site_id": "old-wiki",
+     "summary": "Moved Old wiki to the trash"
+    },
+    {
+     "id": 11,
+     "at": "2026-12-01T07:02:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "restored",
+     "site_id": "old-wiki",
+     "summary": "Restored Old wiki"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-01T06:52:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "removed",
+     "site_id": "old-wiki",
+     "summary": "Moved Old wiki to the trash"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-01T06:41:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "edited",
+     "site_id": "tide-notes",
+     "summary": "Edited Tide notebook"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-01T06:31:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "edited",
+     "site_id": "tide-notes",
+     "summary": "Edited Tide notebook"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-01T06:21:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "icon",
+     "site_id": "moss-films",
+     "summary": "Reset the icon of Moss films"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-01T06:11:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "icon",
+     "site_id": "moss-films",
+     "summary": "Changed the icon of Moss films"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-01T05:22:00Z",
+     "who": "claude-code",
+     "via": "mcp",
+     "action": "edited",
+     "site_id": "moss-films",
+     "summary": "Edited Moss films"
+    },
+    {
+     "id": 4,
+     "at": "2026-12-01T05:12:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "edited",
+     "site_id": "tide-notes",
+     "summary": "Edited Tide notebook"
+    },
+    {
+     "id": 3,
+     "at": "2026-12-01T05:02:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "added",
+     "site_id": "old-wiki",
+     "summary": "Added Old wiki"
+    },
+    {
+     "id": 2,
+     "at": "2026-12-01T04:51:00Z",
+     "who": "claude-code",
+     "via": "mcp",
+     "action": "added",
+     "site_id": "tide-notes",
+     "summary": "Added Tide notes"
+    },
+    {
+     "id": 1,
+     "at": "2026-12-01T04:40:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "added",
+     "site_id": "moss-films",
+     "summary": "Added Moss films"
+    }
+   ]
+  },
+  "/activity?limit=4": {
+   "activity": [
+    {
+     "id": 17,
+     "at": "2026-12-01T08:02:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "imported",
+     "site_id": null,
+     "summary": "Imported 1 sites (1 new, 0 updated)"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-01T07:52:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "reordered",
+     "site_id": null,
+     "summary": "Changed the order of the sites"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-01T07:42:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "removed",
+     "site_id": "bells",
+     "summary": "Moved Bells to the trash"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-01T07:32:00Z",
+     "who": "Sam",
+     "via": "web",
+     "action": "added",
+     "site_id": "bells",
+     "summary": "Added Bells"
+    }
+   ]
+  },
+  "/export": {
+   "version": 1,
+   "sites": [
+    {
+     "id": "tide-notes",
+     "name": "Tide notebook",
+     "description": "Notes",
+     "url": "http://my-server:8800/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 0,
+     "notes": "",
+     "created_at": "2026-12-01T04:51:00Z",
+     "updated_at": "2026-12-01T06:41:00Z"
+    },
+    {
+     "id": "moss-films",
+     "name": "Moss films",
+     "description": "",
+     "url": "http://my-server:8830/",
+     "group": "Media",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": true,
+     "paused": false,
+     "order": 1,
+     "notes": "",
+     "created_at": "2026-12-01T04:40:00Z",
+     "updated_at": "2026-12-01T06:21:00Z"
+    },
+    {
+     "id": "lamp",
+     "name": "Lamp",
+     "description": "",
+     "url": "http://my-server:8500/",
+     "group": "",
+     "tags": [],
+     "links": [],
+     "check": {
+      "kind": "http",
+      "target": "",
+      "expect": "200-399",
+      "keyword": "",
+      "interval_s": 30,
+      "timeout_s": 5,
+      "slow_ms": 1500,
+      "fail_threshold": 2
+     },
+     "icon": {
+      "kind": "auto"
+     },
+     "accent": "",
+     "pinned": false,
+     "paused": false,
+     "order": 3,
+     "notes": "",
+     "created_at": "2026-12-01T08:02:00Z",
+     "updated_at": "2026-12-01T08:02:00Z"
+    }
+   ]
+  },
+  "/events?before=16&limit=5": {
+   "events": [
+    {
+     "id": 15,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T09:10:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 14,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:59:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 13,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:47:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    },
+    {
+     "id": 12,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:36:00Z",
+     "from": "up",
+     "to": "down",
+     "message": "HTTP 502"
+    },
+    {
+     "id": 11,
+     "site_id": "lamp",
+     "site_name": "Lamp",
+     "at": "2026-12-01T08:24:00Z",
+     "from": "down",
+     "to": "up",
+     "message": ""
+    }
+   ]
+  }
+ },
+ "mcp": [
+  [
+   "list_sites",
+   {},
+   {
+    "summary": {
+     "total": 3,
+     "up": 2,
+     "slow": 0,
+     "down": 1,
+     "unknown": 0,
+     "paused": 0
+    },
+    "groups": [
+     "Media"
+    ],
+    "sites": [
+     {
+      "id": "tide-notes",
+      "name": "Tide notebook",
+      "url": "http://my-server:8800/",
+      "group": "",
+      "state": "up",
+      "since": "2026-12-01T06:41:00Z",
+      "latency_ms": 20,
+      "message": "",
+      "uptime_24h": 1.0,
+      "paused": false
+     },
+     {
+      "id": "moss-films",
+      "name": "Moss films",
+      "url": "http://my-server:8830/",
+      "group": "Media",
+      "state": "up",
+      "since": "2026-12-01T05:47:00Z",
+      "latency_ms": 20,
+      "message": "",
+      "uptime_24h": 0.5,
+      "paused": false
+     },
+     {
+      "id": "lamp",
+      "name": "Lamp",
+      "url": "http://my-server:8500/",
+      "group": "",
+      "state": "down",
+      "since": "2026-12-01T14:58:00Z",
+      "latency_ms": null,
+      "message": "HTTP 502",
+      "uptime_24h": 0.2941,
+      "paused": false
+     }
+    ]
+   }
+  ],
+  [
+   "list_sites",
+   {
+    "state": "down"
+   },
+   {
+    "summary": {
+     "total": 3,
+     "up": 2,
+     "slow": 0,
+     "down": 1,
+     "unknown": 0,
+     "paused": 0
+    },
+    "groups": [
+     "Media"
+    ],
+    "sites": [
+     {
+      "id": "lamp",
+      "name": "Lamp",
+      "url": "http://my-server:8500/",
+      "group": "",
+      "state": "down",
+      "since": "2026-12-01T14:58:00Z",
+      "latency_ms": null,
+      "message": "HTTP 502",
+      "uptime_24h": 0.2941,
+      "paused": false
+     }
+    ]
+   }
+  ],
+  [
+   "list_sites",
+   {
+    "group": "Media"
+   },
+   {
+    "summary": {
+     "total": 3,
+     "up": 2,
+     "slow": 0,
+     "down": 1,
+     "unknown": 0,
+     "paused": 0
+    },
+    "groups": [
+     "Media"
+    ],
+    "sites": [
+     {
+      "id": "moss-films",
+      "name": "Moss films",
+      "url": "http://my-server:8830/",
+      "group": "Media",
+      "state": "up",
+      "since": "2026-12-01T05:47:00Z",
+      "latency_ms": 20,
+      "message": "",
+      "uptime_24h": 0.5,
+      "paused": false
+     }
+    ]
+   }
+  ],
+  [
+   "get_site",
+   {
+    "id": "lamp"
+   },
+   {
+    "id": "lamp",
+    "name": "Lamp",
+    "description": "",
+    "url": "http://my-server:8500/",
+    "group": "",
+    "tags": [],
+    "links": [],
+    "check": {
+     "kind": "http",
+     "target": "",
+     "expect": "200-399",
+     "keyword": "",
+     "interval_s": 30,
+     "timeout_s": 5,
+     "slow_ms": 1500,
+     "fail_threshold": 2
+    },
+    "icon": {
+     "kind": "auto"
+    },
+    "accent": "",
+    "pinned": false,
+    "paused": false,
+    "order": 3,
+    "notes": "",
+    "created_at": "2026-12-01T08:02:00Z",
+    "updated_at": "2026-12-01T08:02:00Z",
+    "status": {
+     "state": "down",
+     "since": "2026-12-01T14:58:00Z",
+     "checked_at": "2026-12-01T14:58:00Z",
+     "latency_ms": null,
+     "http_status": 502,
+     "message": "HTTP 502",
+     "title": "Page",
+     "uptime_24h": 0.2941,
+     "uptime_7d": 0.2941,
+     "spark": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      0.333,
+      0.25,
+      0.25,
+      0.5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      0.0
+     ]
+    }
+   }
+  ],
+  [
+   "recent_events",
+   {},
+   {
+    "events": [
+     {
+      "id": 20,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T14:58:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 19,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:56:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 18,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:45:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 17,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:33:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 16,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:22:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 15,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:10:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 14,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T08:59:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 13,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T08:47:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 12,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T08:36:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 11,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T08:24:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 10,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T08:13:00Z",
+      "from": "unknown",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 9,
+      "site_id": "tide-notes",
+      "site_name": "Tide notebook",
+      "at": "2026-12-01T06:41:00Z",
+      "from": "unknown",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 8,
+      "site_id": "tide-notes",
+      "site_name": "Tide notebook",
+      "at": "2026-12-01T06:41:00Z",
+      "from": "paused",
+      "to": "unknown",
+      "message": ""
+     },
+     {
+      "id": 7,
+      "site_id": "tide-notes",
+      "site_name": "Tide notebook",
+      "at": "2026-12-01T06:31:00Z",
+      "from": "up",
+      "to": "paused",
+      "message": "Paused"
+     },
+     {
+      "id": 6,
+      "site_id": "tide-notes",
+      "site_name": "Tide notebook",
+      "at": "2026-12-01T06:00:00Z",
+      "from": "slow",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 5,
+      "site_id": "tide-notes",
+      "site_name": "Tide notebook",
+      "at": "2026-12-01T05:59:00Z",
+      "from": "up",
+      "to": "slow",
+      "message": "Slow: answered in 9000 ms"
+     },
+     {
+      "id": 4,
+      "site_id": "moss-films",
+      "site_name": "Moss films",
+      "at": "2026-12-01T05:47:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 3,
+      "site_id": "moss-films",
+      "site_name": "Moss films",
+      "at": "2026-12-01T05:33:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 2,
+      "site_id": "tide-notes",
+      "site_name": "Tide notes",
+      "at": "2026-12-01T04:51:00Z",
+      "from": "unknown",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 1,
+      "site_id": "moss-films",
+      "site_name": "Moss films",
+      "at": "2026-12-01T04:40:00Z",
+      "from": "unknown",
+      "to": "up",
+      "message": ""
+     }
+    ]
+   }
+  ],
+  [
+   "recent_events",
+   {
+    "limit": 3
+   },
+   {
+    "events": [
+     {
+      "id": 20,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T14:58:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     },
+     {
+      "id": 19,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:56:00Z",
+      "from": "down",
+      "to": "up",
+      "message": ""
+     },
+     {
+      "id": 18,
+      "site_id": "lamp",
+      "site_name": "Lamp",
+      "at": "2026-12-01T09:45:00Z",
+      "from": "up",
+      "to": "down",
+      "message": "HTTP 502"
+     }
+    ]
+   }
+  ]
+ ],
+ "tools": {
+  "list_sites": [
+   "group",
+   "state"
+  ],
+  "get_site": [
+   "id"
+  ],
+  "add_site": [
+   "check_kind",
+   "description",
+   "group",
+   "links",
+   "name",
+   "url"
+  ],
+  "update_site": [
+   "check_kind",
+   "description",
+   "group",
+   "id",
+   "links",
+   "name",
+   "notes",
+   "paused",
+   "pinned",
+   "tags",
+   "url"
+  ],
+  "remove_site": [
+   "id"
+  ],
+  "check_site": [
+   "id"
+  ],
+  "discover_sites": [],
+  "recent_events": [
+   "limit"
+  ]
+ }
+}

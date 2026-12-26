@@ -10,9 +10,9 @@ This file is the contract between the server (`webyard/*.py`) and the web app (`
 - Server: Python 3 + FastAPI, package `webyard`, CLI `webyard`. Docker Compose project `webyard`, `network_mode: host`, volume `data:/data`.
 - Env: `WEBYARD_DATA` (/data), `WEBYARD_BIND` (0.0.0.0), `WEBYARD_PORT` (8780), `WEBYARD_REGISTRATION` (closed|open, default closed),
   `WEBYARD_PUBLIC_HOST` (host name or IP put into discovered links; default: the hostname of the request's Host header),
-  `WEBYARD_INTERVAL` (default check interval, 30 s).
+  `WEBYARD_INTERVAL` (default check interval, 30 s), `WEBYARD_TZ` (UTC; what `today` means in a time range).
 - Paths: `/` landing page (`webyard/web/landing/`), `/app/` web app (`webyard/web/app/`, `index.html` + ES modules), `/api/docs`, `/api/v1/...`, `/mcp`.
-- `GET /api/v1/health` → `{"app":"webyard","version":"0.1.0","ok":true}` (no auth).
+- `GET /api/v1/health` → `{"app":"webyard","version":"0.1.1","ok":true}` (no auth).
 - Errors: HTTP status + `{"detail": "<human sentence>"}`.
 - Times are ISO 8601 UTC strings (`2026-12-13T10:00:00Z`). Durations in ms are integers.
 
@@ -88,7 +88,7 @@ A *site* is one web app you run.
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
-| GET | /api/v1/sites | `?group=&state=&q=&trash=0|1` | `{sites:[site],summary:{total,up,slow,down,unknown,paused},groups:["Media",…]}` |
+| GET | /api/v1/sites | `?group=&state=&q=&trash=0|1&from=&to=&by=created|updated` | `{sites:[site],summary:{total,up,slow,down,unknown,paused},groups:["Media",…]}` |
 | POST | /api/v1/sites | site fields (name + url required; id optional) | `{site}` (checked right away in the background) |
 | GET | /api/v1/sites/{id} | – | `{site}` |
 | PATCH | /api/v1/sites/{id} | any site fields (check merged key by key) | `{site}` |
@@ -101,12 +101,15 @@ A *site* is one web app you run.
 | GET | /api/v1/sites/{id}/icon | – | image (PNG/ICO/SVG-as-PNG), cached; 404 if none → client draws a letter tile |
 | PUT | /api/v1/sites/{id}/icon | multipart `file` (png/jpg/webp/ico ≤ 1 MB) | `{site}` (icon.kind = "upload", stored as 128 px PNG) |
 | DELETE | /api/v1/sites/{id}/icon | – | `{site}` (back to auto) |
-| GET | /api/v1/events | `?site=&limit=50&before=` | `{events:[{id,site_id,site_name,at,from,to,message}]}` newest first |
-| GET | /api/v1/activity | `?limit=50` | `{activity:[{id,at,who,via,action,site_id,summary}]}` (`via` = "web" / "api" / "mcp") |
+| GET | /api/v1/events | `?site=&limit=50&before=&from=&to=` | `{events:[{id,site_id,site_name,at,from,to,message}]}` newest first |
+| GET | /api/v1/changes | `?from=&to=&kinds=&actor=&limit=50&cursor=` | `{changes:[{id,at,kind,object,title,actor:{type,name,via},summary,quiet}],next_cursor}` newest first |
+| GET | /api/v1/activity | `?limit=50&from=&to=` | `{activity:[{id,at,who,via,action,site_id,summary}]}` (`via` = "web" / "api" / "mcp") |
 | GET | /api/v1/discover | – | `{host,candidates:[{port,bind,url,title,server,site_id}]}` |
 | GET | /api/v1/export | – | `{version:1,sites:[site without status]}` |
 | POST | /api/v1/import | `{sites:[…],mode:"merge"|"replace"}` | `{added,updated}` |
 | GET | /api/v1/stream | – | Server-Sent Events, see below |
+
+Time ranges and `changes` came with 0.1.1: `from` and `to` take a date, a date-time or words such as `yesterday` and `last 7 days`; without them every answer is the one it was. `kind` in `changes` is `webyard.site.` and `created`, `updated`, `deleted` (trash), `restored`, `purged`, `reordered`, `imported` (only for imports before 0.1.1), `down`, `up` or `flapping`. A site in the trash also has `deleted_at`. The rules are in `docs/CHANGES.md`.
 
 Members (role `member`) and read-only keys may only use GET routes and `POST …/check`.
 
@@ -121,7 +124,7 @@ Discover reads the listening TCP sockets of the host (`/proc/net/tcp`, `/proc/ne
 
 ## MCP (`/mcp`, streamable HTTP, Bearer API key)
 
-`list_sites(state?, group?)`, `get_site(id)`, `add_site(name, url, group?, description?, check_kind?, links?)`, `update_site(id, …)`, `remove_site(id)` (trash), `check_site(id)`, `discover_sites()`, `recent_events(limit?)`. Read-only keys get only the read tools and `check_site`. Every change is logged in activity with `via: "mcp"` and the key's name as `who`.
+`list_sites(state?, group?, from?, to?, by?)`, `get_site(id)`, `add_site(name, url, group?, description?, check_kind?, links?)`, `update_site(id, …)`, `remove_site(id)` (trash), `check_site(id)`, `discover_sites()`, `recent_events(limit?)`, `changes(from?, to?, kinds?, actor?, limit?, cursor?)`. Read-only keys get only the read tools and `check_site`. Every change is logged in activity with `via: "mcp"` and the key's name as `who`.
 
 ## CLI
 
