@@ -195,6 +195,25 @@ class WebYardApi(
         }
     }
 
+    /** The site's address as a QR code picture, or its extra link number [link]. Null when the server can't draw it. */
+    suspend fun fetchQrBytes(siteId: String, link: Int?): ByteArray? = withContext(Dispatchers.IO) {
+        try {
+            val query = if (link == null) "" else "?link=$link"
+            val conn = (URL("$baseUrl/api/v1/sites/$siteId/qr$query").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8_000
+                readTimeout = 8_000
+                if (!token.isNullOrBlank()) setRequestProperty("Authorization", "Bearer $token")
+            }
+            try {
+                if (conn.responseCode == 200) conn.inputStream.use { it.readBytes() } else null
+            } finally {
+                conn.disconnect()
+            }
+        } catch (_: java.io.IOException) {
+            null
+        }
+    }
+
     suspend fun streamEvents(onEvent: (event: String, data: String) -> Unit) = withContext(Dispatchers.IO) {
         val conn = (URL("$baseUrl/api/v1/stream").openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"

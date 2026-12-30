@@ -12,7 +12,7 @@ This file is the contract between the server (`webyard/*.py`) and the web app (`
   `WEBYARD_PUBLIC_HOST` (host name or IP put into discovered links; default: the hostname of the request's Host header),
   `WEBYARD_INTERVAL` (default check interval, 30 s), `WEBYARD_TZ` (UTC; what `today` means in a time range).
 - Paths: `/` landing page (`webyard/web/landing/`), `/app/` web app (`webyard/web/app/`, `index.html` + ES modules), `/api/docs`, `/api/v1/...`, `/mcp`.
-- `GET /api/v1/health` → `{"app":"webyard","version":"0.1.1","ok":true}` (no auth).
+- `GET /api/v1/health` → `{"app":"webyard","version":"0.1.2","ok":true}` (no auth).
 - Errors: HTTP status + `{"detail": "<human sentence>"}`.
 - Times are ISO 8601 UTC strings (`2026-12-13T10:00:00Z`). Durations in ms are integers.
 
@@ -101,6 +101,7 @@ A *site* is one web app you run.
 | GET | /api/v1/sites/{id}/icon | – | image (PNG/ICO/SVG-as-PNG), cached; 404 if none → client draws a letter tile |
 | PUT | /api/v1/sites/{id}/icon | multipart `file` (png/jpg/webp/ico ≤ 1 MB) | `{site}` (icon.kind = "upload", stored as 128 px PNG) |
 | DELETE | /api/v1/sites/{id}/icon | – | `{site}` (back to auto) |
+| GET | /api/v1/sites/{id}/qr?link= | – | PNG, the site's `url` as a QR code; `link=0` is its first extra link, and so on; 404 if there is no such link |
 | GET | /api/v1/events | `?site=&limit=50&before=&from=&to=` | `{events:[{id,site_id,site_name,at,from,to,message}]}` newest first |
 | GET | /api/v1/changes | `?from=&to=&kinds=&actor=&limit=50&cursor=` | `{changes:[{id,at,kind,object,title,actor:{type,name,via},summary,quiet}],next_cursor}` newest first |
 | GET | /api/v1/activity | `?limit=50&from=&to=` | `{activity:[{id,at,who,via,action,site_id,summary}]}` (`via` = "web" / "api" / "mcp") |

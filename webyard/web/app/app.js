@@ -9,6 +9,7 @@ import { eventsPage } from "./pages/events.js";
 import { discoverPage } from "./pages/discover.js";
 import { settingsPage } from "./pages/settings.js";
 import { openPalette } from "./pages/palette.js";
+import { openQr } from "./pages/qr.js";
 
 export function where() {
   const [path, query = ""] = (location.hash.slice(1) || "/").split("?");
@@ -113,7 +114,7 @@ addEventListener("keydown", (e) => {
   else if (g && Date.now() - g < 1200 && k === "e") { g = 0; go("#/events"); }
   else if (g && Date.now() - g < 1200 && k === "d") { g = 0; go("#/discover"); }
   else if (g && Date.now() - g < 1200 && k === "y") { g = 0; go("#/"); }
-  else if (k === "i") { const c = $(".card:hover") || $(".card:focus-within"); if (c) go("#/site/" + c.dataset.id); }
+  else if (k === "i" || k === "q") { const c = $(".card:hover") || $(".card:focus-within"); if (c) k === "q" ? openQr(c.dataset.id) : go("#/site/" + c.dataset.id); }
   else if (k === "Escape" && document.activeElement === $("#q")) $("#q").blur();
 });
 

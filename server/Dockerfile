@@ -2,7 +2,7 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 WEBYARD_DATA=/data
 WORKDIR /src
 RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn[standard]>=0.30" "pydantic>=2.7" "python-multipart>=0.0.9" \
-      "httpx>=0.27" "pillow>=11.3" "resvg-py>=0.3" "mcp<2" "pytest>=8"
+      "httpx>=0.27" "pillow>=11.3" "resvg-py>=0.3" "segno>=1.6" "mcp<2" "pytest>=8"
 COPY pyproject.toml README.md LICENSE ./
 COPY webyard ./webyard
 COPY tests ./tests

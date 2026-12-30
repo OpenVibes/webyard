@@ -160,6 +160,26 @@ object YardParsers {
     fun shortUrl(url: String): String =
         url.removePrefix("https://").removePrefix("http://").trimEnd('/')
 
+    /** Who can open an address: null when it looks public, otherwise what the phone that scans it needs. */
+    fun reach(url: String): String? {
+        val host = try { java.net.URI(url).host } catch (_: Exception) { null }?.lowercase()?.trim('[', ']') ?: return null
+        val v6 = ':' in host
+        val ip = host.split('.').map { it.toIntOrNull() ?: -1 }.takeIf { it.size == 4 && it.all { n -> n in 0..255 } }
+        val a = ip?.get(0) ?: -1
+        val b = ip?.get(1) ?: -1
+        return when {
+            host == "localhost" || host.endsWith(".localhost") || a == 127 || host == "::1" ->
+                "This address only works on the server itself, not on a phone."
+            a == 100 && b in 64..127 || host.endsWith(".ts.net") || host.startsWith("fd7a:115c:a1e0:") ->
+                "Opens only on phones connected to your Tailscale network."
+            a == 10 || a == 172 && b in 16..31 || a == 192 && b == 168 || a == 169 && b == 254 ||
+                v6 && Regex("^f[cde]").containsMatchIn(host) ||
+                Regex("\\.(local|lan|home|internal|home\\.arpa)$").containsMatchIn(host) || !v6 && '.' !in host ->
+                "Opens only on phones on the same network."
+            else -> null
+        }
+    }
+
     fun parseUser(obj: JSONObject): UserInfo = UserInfo(
         id = obj.optString("id"),
         email = obj.optString("email"),

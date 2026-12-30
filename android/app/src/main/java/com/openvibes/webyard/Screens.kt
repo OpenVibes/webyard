@@ -444,7 +444,7 @@ private fun SummaryLine(summary: SitesSummary, live: Boolean) {
 }
 
 @Composable
-private fun StateChip(label: String, count: Int, active: Boolean, dotColor: Color?, onClick: () -> Unit) {
+private fun StateChip(label: String, count: Int?, active: Boolean, dotColor: Color?, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(99.dp),
         color = if (active) YardColors.Text else Color.Transparent,
@@ -460,7 +460,7 @@ private fun StateChip(label: String, count: Int, active: Boolean, dotColor: Colo
                 Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(dotColor))
             }
             Text(
-                "$label $count",
+                if (count == null) label else "$label $count",
                 color = if (active) YardColors.Bg else YardColors.Dim,
                 fontSize = 12.sp,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -480,6 +480,8 @@ private fun SiteCard(
 ) {
     val stColor = YardColors.forState(site.status.state)
     val borderColor = if (site.status.state == "down") YardColors.DownBorder else YardColors.Line
+    var showQr by remember { mutableStateOf(false) }
+    if (showQr) QrDialog(site = site, api = api, onDismiss = { showQr = false })
 
     Surface(
         color = YardColors.Panel,
@@ -520,6 +522,9 @@ private fun SiteCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
+                IconButton(onClick = { showQr = true }, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.QrCode, contentDescription = "Show QR code", tint = YardColors.Dim, modifier = Modifier.size(18.dp))
                 }
                 IconButton(onClick = onLaunchUrl, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open", tint = YardColors.Brand, modifier = Modifier.size(18.dp))
@@ -657,11 +662,64 @@ fun SparklineBars(spark: List<Double?>, height: Dp = 24.dp, modifier: Modifier =
     }
 }
 
+/** The site's address as a QR code for another phone to scan, with a chip per extra link. The server draws the picture. */
+@Composable
+private fun QrDialog(site: Site, api: WebYardApi?, onDismiss: () -> Unit) {
+    var link by remember { mutableStateOf<Int?>(null) }          // null = the app itself
+    var picture by remember { mutableStateOf<ImageBitmap?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    val url = link?.let { site.links.getOrNull(it)?.url } ?: site.url
+    LaunchedEffect(link) {
+        picture = null
+        failed = false
+        val bytes = api?.fetchQrBytes(site.id, link)
+        picture = bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
+        failed = picture == null
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = YardColors.Panel,
+        title = { Text(site.name, color = YardColors.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (site.links.isNotEmpty()) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    ) {
+                        StateChip("App", null, link == null, null) { link = null }
+                        site.links.forEachIndexed { i, l -> StateChip(l.label, null, link == i, null) { link = i } }
+                    }
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(Color.White),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    picture?.let { Image(bitmap = it, contentDescription = "QR code for $url", modifier = Modifier.fillMaxSize()) }
+                    if (failed) {
+                        Text(
+                            "Can't load the QR code. The server may need an update.",
+                            color = Color(0xFF3A3F4B),
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(24.dp),
+                        )
+                    }
+                }
+                Text(url, color = YardColors.Text, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                YardParsers.reach(url)?.let { Text(it, color = YardColors.Dim, fontSize = 12.sp) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done", color = YardColors.Brand2) } },
+    )
+}
+
 @Composable
 private fun SiteDetailScreen(site: Site, state: YardUiState, store: YardStore) {
     val context = LocalContext.current
     val stColor = YardColors.forState(site.status.state)
     val checking = site.id in state.checkingIds
+    var showQr by remember { mutableStateOf(false) }
+    if (showQr) QrDialog(site = site, api = store.currentApi(), onDismiss = { showQr = false })
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().statusBarsPadding(),
@@ -692,6 +750,9 @@ private fun SiteDetailScreen(site: Site, state: YardUiState, store: YardStore) {
                     if (site.description.isNotBlank()) {
                         Text(site.description, color = YardColors.Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                     }
+                }
+                IconButton(onClick = { showQr = true }) {
+                    Icon(Icons.Default.QrCode, contentDescription = "Show QR code", tint = YardColors.Text)
                 }
             }
         }

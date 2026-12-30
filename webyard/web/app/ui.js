@@ -24,6 +24,7 @@ const PATHS = {
   bin: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", pause: "M8 5v14M16 5v14", play: "M7 5l12 7-12 7z", edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
   apps: "M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01",
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", list: "M4 6h16M4 12h16M4 18h16", x: "M6 6l12 12M18 6 6 18", check: "M5 12.5 10 17l9-10",
+  qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v2.5M14 20h2.5M20 20h-.01",
   back: "M15 5l-7 7 7 7", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6",
 };
 export function icon(name, size = 16) {
@@ -61,6 +62,16 @@ export function ago(iso) { if (!iso) return "never"; return Math.abs(Date.now() 
 export const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
 export const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 export function hostPort(url) { try { return new URL(url).host; } catch { return url || ""; } }
+
+// Who can open an address: null when it looks public, otherwise a sentence about what the phone needs.
+export function reach(url) {
+  let host; try { host = new URL(url).hostname.replace(/^\[|\]$/g, ""); } catch { return null; }
+  const [a, b] = /^\d+(\.\d+){3}$/.test(host) ? host.split(".").map(Number) : [];
+  if (host === "localhost" || host.endsWith(".localhost") || a === 127 || host === "::1") return "This address only works on the server itself, not on a phone.";
+  if ((a === 100 && b >= 64 && b < 128) || host.endsWith(".ts.net") || host.startsWith("fd7a:115c:a1e0:")) return "Opens only on phones connected to your Tailscale network.";
+  if (a === 10 || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168) || (a === 169 && b === 254) || /^f[cde]/.test(host) && host.includes(":") || /\.(local|lan|home|internal|home\.arpa)$/.test(host) || (!host.includes(".") && !host.includes(":"))) return "Opens only on phones on the same network.";
+  return null;
+}
 
 export function dialog(title, body, actions = [], cls = "") {
   const d = h("dialog", { class: "dlg " + cls, "aria-label": title });

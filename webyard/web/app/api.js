@@ -26,4 +26,5 @@ export const post = (p, b = {}) => call("POST", p, b);
 export const patch = (p, b) => call("PATCH", p, b);
 export const del = (p) => call("DELETE", p);
 export const uploadIcon = (id, file) => { const f = new FormData(); f.append("file", file, file.name); return call("PUT", `/sites/${encodeURIComponent(id)}/icon`, undefined, f); };
+export const qrUrl = (id, link, v = "") => `/api/v1/sites/${encodeURIComponent(id)}/qr?v=${encodeURIComponent(v)}${link < 0 ? "" : "&link=" + link}`;
 export const iconUrl = (id, v = "") => `/api/v1/sites/${encodeURIComponent(id)}/icon?v=${encodeURIComponent(v)}`;

@@ -2,6 +2,7 @@ import * as api from "../api.js";
 import { h, icon, menu, copy, oops, hostPort, dur, empty } from "../ui.js";
 import { state, on, byId, counts, canEdit, setSite } from "../store.js";
 import { siteIcon, bars, statusEl, word, pct, latency, iconBtn } from "../parts.js";
+import { openQr } from "./qr.js";
 import { go } from "../app.js";
 
 const VIEW = "webyard.view.2";   // .2: icons became the default, so an old saved "cards" doesn't hide them
@@ -39,6 +40,7 @@ function skeleton(id, popped = false) {
   const more = iconBtn("more", "More", (e) => cardMenu(id, e.currentTarget));
   const acts = h("div", { class: "acts" },
     iconBtn("copy", "Copy link", () => copy(byId(id)?.url || "", "Link copied")),
+    iconBtn("qr", "Show QR code (q)", () => openQr(id)),
     iconBtn("info", "Details (i)", () => go("#/site/" + id)), more);
   const el = h("article", { class: "card", "data-id": id },
     h("span", { class: "ico-slot" }), t, st, h("div", { class: "spark", role: "img" }), h("div", { class: "foot" }, h("span", { class: "up" }), acts));
@@ -155,6 +157,7 @@ function openPop(id) {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (d) { e.preventDefault(); const ids = [...grid.querySelectorAll(".card")].map((c) => c.dataset.id), i = ids.indexOf(id); openPop(ids[(i + d + ids.length) % ids.length]); }
     else if (e.key === "i") go("#/site/" + id);
+    else if (e.key === "q") openQr(id);
   });
   document.body.append(el); updatePop(); el.showModal(); place(p);
   if (still.matches) return;

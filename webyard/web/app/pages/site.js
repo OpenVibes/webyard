@@ -2,6 +2,7 @@ import * as api from "../api.js";
 import { h, icon, oops, toast, confirmBox, hostPort, ago, when, dur, empty, copy } from "../ui.js";
 import { state, on, byId, canEdit, setSite, loadSites } from "../store.js";
 import { siteIcon, bars, word, pct, latency } from "../parts.js";
+import { openQr } from "./qr.js";
 import { go } from "../app.js";
 
 const dl = (rows) => h("dl", { class: "kv" }, rows.filter(Boolean).flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]));
@@ -29,6 +30,7 @@ export async function sitePage(main, params, m) {
         st.state === "down" && st.message ? h("p", { class: "msg" }, st.message) : null,
         h("div", { class: "row actions" },
           h("a", { class: "btn primary", href: s.url, target: "_blank", rel: "noopener" }, icon("ext", 15), "Open"),
+          h("button", { class: "btn", type: "button", onclick: () => openQr(id) }, icon("qr", 15), "QR code"),
           h("button", { class: "btn", type: "button", onclick: act(async () => { setSite((await api.post(`/sites/${id}/check`)).site); toast("Checked", "good"); }) }, icon("refresh", 15), "Check now"),
           canEdit() ? [
             h("button", { class: "btn", type: "button", onclick: act(async () => { setSite((await api.patch("/sites/" + id, { paused: !s.paused })).site); }) }, icon(s.paused ? "play" : "pause", 15), s.paused ? "Resume" : "Pause"),

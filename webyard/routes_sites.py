@@ -6,13 +6,14 @@ import asyncio
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, File, Query, Request, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 
 from . import discovery
 from .bus import stream
 from .db import Conflict, Invalid, NotFound, TooLarge
 from .deps import Actor, current, read_actor, require_write
 from .icons import MAX_UPLOAD
+from .qr import qr_png
 from .store import Store
 
 router = APIRouter(prefix="/api/v1")
@@ -120,6 +121,17 @@ def delete_icon(site_id: str, request: Request, actor: Actor = Depends(_writer))
     site = _store(request).reset_icon(site_id, actor)
     request.app.state.checker.kick(site_id)
     return {"site": site}
+
+
+@router.get("/sites/{site_id}/qr")
+def get_qr(site_id: str, request: Request, link: int | None = None) -> Response:
+    """The site's address as a QR code, or its extra link number `link` (counted from 0)."""
+    current(request)
+    site = _store(request).get(site_id)
+    if link is not None and not 0 <= link < len(site["links"]):
+        raise NotFound("This site has no such link.")
+    return Response(qr_png(site["url"] if link is None else site["links"][link]["url"]), media_type="image/png",
+                    headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/events")

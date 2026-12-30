@@ -58,6 +58,18 @@ class WebYardModelsTest {
     }
 
     @Test
+    fun saysWhichPhonesCanOpenAnAddress() {
+        listOf("http://100.64.0.1:8830/app/", "http://100.127.1.1/", "https://box.tail1234.ts.net/", "http://[fd7a:115c:a1e0::1]:80/")
+            .forEach { assertTrue(it, YardParsers.reach(it)!!.contains("Tailscale")) }
+        listOf("http://192.168.1.5:80/", "http://10.0.0.2/", "http://172.20.0.1/", "http://nas.local:5000/", "http://nas:5000/")
+            .forEach { assertTrue(it, YardParsers.reach(it)!!.contains("same network")) }
+        listOf("http://127.0.0.1:8080/", "http://localhost:3000/", "http://[::1]:3000/")
+            .forEach { assertTrue(it, YardParsers.reach(it)!!.contains("server itself")) }
+        listOf("https://app.example.com/", "http://100.63.0.1/", "http://100.128.0.1/", "http://172.32.0.1/", "http://11.0.0.1/", "http://[2606:4700::1]/")
+            .forEach { assertNull(it, YardParsers.reach(it)) }
+    }
+
+    @Test
     fun parsesDiscoverAndEvents() {
         val disc = JSONObject("""{"host":"100.64.0.1","candidates":[{"port":8810,"bind":"0.0.0.0","url":"http://100.64.0.1:8810/","title":"Print Server","server":"uvicorn","site_id":null}]}""")
         val (host, items) = YardParsers.parseDiscover(disc)
