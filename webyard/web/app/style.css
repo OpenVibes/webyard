@@ -25,7 +25,7 @@ nav a[aria-current]::after { content: ""; position: absolute; left: 12px; right:
 .search { display: flex; align-items: center; gap: 8px; width: 220px; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--r); color: var(--dim); background: var(--panel); } .search:focus-within { border-color: var(--brand); }
 .search input { all: unset; flex: 1; min-width: 0; color: var(--text); font-size: 13.5px; } .search input::placeholder { color: var(--dim); } .search kbd, kbd { font: 11.5px ui-monospace, Menlo, monospace; border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; color: var(--dim); } .search:focus-within kbd { display: none; }
 .me { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line2); font-weight: 650; font-size: 13px; cursor: pointer; } .me:hover { border-color: var(--dim); }
-.burger { display: none; }
+.icon-btn.burger { display: none; }
 .menu { position: fixed; z-index: 40; min-width: 190px; padding: 4px; background: var(--panel2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: 0 8px 24px #0009; }
 .menu button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; background: none; border-radius: var(--rs); cursor: pointer; } .menu button:hover:not(:disabled), .menu button:focus-visible { background: var(--line); } .menu button:disabled { color: var(--dim); opacity: .5; cursor: default; } .menu .bad { color: var(--down); }
 .menu-head { padding: 5px 10px; color: var(--dim); font-size: 12.5px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; } .menu-head:first-child { color: var(--text); font-weight: 600; }
@@ -59,7 +59,7 @@ input[type=checkbox] { width: auto; accent-color: var(--brand); } input[type=col
 .yard-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .sum { font-size: 15px; } .sum a { text-decoration: underline; text-underline-offset: 3px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; } .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.yard { margin-top: 18px; } .sec + .sec { margin-top: 26px; }
+.yard { margin-top: 18px; } .yard.cards { display: block; } .sec + .sec { margin-top: 26px; }
 .sec h2 { margin-bottom: 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); font-weight: 600; } .sec h2 small { margin-left: 8px; font-size: 12px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .card { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "ico t" "st st" "spark spark" "foot foot"; gap: 10px 12px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); transition: border-color .12s, transform .08s; }
@@ -136,7 +136,7 @@ dialog { color: var(--text); } dialog::backdrop { background: #05070bcc; }
   .yard.list .card { grid-template-columns: 28px minmax(0, 1fr) auto auto; grid-template-areas: "ico t st acts"; } .yard.list .spark, .yard.list .up { display: none; }
 }
 @media (max-width: 720px) {
-  .bar { flex-wrap: wrap; height: auto; min-height: 52px; padding: 8px 14px; gap: 10px; } .brand { margin-right: auto; } .burger { display: inline-grid; order: 3; } .me { order: 2; }
+  .bar { flex-wrap: wrap; height: auto; min-height: 52px; padding: 8px 14px; gap: 10px; } .brand { margin-right: auto; } .icon-btn.burger { display: inline-grid; order: 3; } .me { order: 2; }
   nav, .search, .add { display: none; } #top.open nav, #top.open .search, #top.open .add { display: flex; order: 5; } #top.open nav { flex-basis: 100%; } #top.open .search { flex-basis: 100%; width: auto; } #top.open nav a { height: 40px; } #top.open nav a[aria-current]::after { bottom: 0; }
   .page { padding: 16px 14px 70px; } .cards { grid-template-columns: 1fr; } .yard.icons { gap: 18px 0; } .yard.icons .sec { width: 100%; } .yard.icons .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .yard.icons .card { width: auto; } .yard.icons .name { font-size: 12px; } .grid2 { grid-template-columns: 1fr; } .link-row { grid-template-columns: 1fr auto; } .link-row input:nth-child(2) { grid-column: 1; } .disc-row { flex-wrap: wrap; } .key-row { flex-wrap: wrap; }
   .yard-top { align-items: flex-start; } .seg span { display: none; }
